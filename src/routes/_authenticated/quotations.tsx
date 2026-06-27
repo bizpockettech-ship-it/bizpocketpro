@@ -1,0 +1,212 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { PageHeader } from "@/components/PageHeader";
+import { EmptyState } from "@/components/EmptyState";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, FileText, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+
+export const Route = createFileRoute("/_authenticated/quotations")({
+  component: QuotationsPage,
+});
+
+type Item = { service_id?: string; name: string; description?: string; qty: number; unit_price: number; tax: number };
+
+const statusColors: Record<string, string> = {
+  draft: "bg-muted text-muted-foreground",
+  sent: "bg-accent text-accent-foreground",
+  accepted: "bg-success/15 text-success",
+  rejected: "bg-destructive/15 text-destructive",
+  expired: "bg-warning/15 text-warning",
+};
+
+function QuotationsPage() {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+
+  const { data: quotations, isLoading } = useQuery({
+    queryKey: ["quotations"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("quotations")
+        .select("*, clients(client_name)")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  return (
+    <div>
+      <PageHeader
+        title="Quotations"
+        description="Send professional quotes in seconds."
+        action={
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild><Button><Plus />New Quotation</Button></DialogTrigger>
+            <NewQuotationDialog onDone={() => { setOpen(false); qc.invalidateQueries({ queryKey: ["quotations"] }); }} />
+          </Dialog>
+        }
+      />
+
+      {isLoading ? (
+        <div className="space-y-2">{[...Array(4)].map((_,i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
+      ) : !quotations || quotations.length === 0 ? (
+        <EmptyState icon={FileText} title="No quotations yet" description="Create your first quotation and convert it into an invoice with one click." />
+      ) : (
+        <div className="bg-card border rounded-2xl shadow-soft overflow-hidden divide-y">
+          {quotations.map((q: any) => (
+            <div key={q.id} className="flex items-center justify-between p-4 hover:bg-accent/30">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium">{q.number}</span>
+                  <Badge className={statusColors[q.status]}>{q.status}</Badge>
+                </div>
+                <div className="text-xs text-muted-foreground mt-0.5">{q.clients?.client_name ?? "No client"} · {formatDate(q.issue_date)}</div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="font-semibold">{formatMYR(q.total)}</div>
+                {q.status !== "accepted" && (
+                  <Button size="sm" variant="outline" onClick={() => convertToInvoice(q, qc)}>Convert</Button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+async function convertToInvoice(q: any, qc: any) {
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) return;
+  const { data: bp } = await supabase.from("business_profiles").select("invoice_prefix").eq("user_id", u.user.id).single();
+  const { count } = await supabase.from("invoices").select("id", { count: "exact", head: true });
+  const number = generateDocNumber(bp?.invoice_prefix ?? "INV", count ?? 0);
+  const { error } = await supabase.from("invoices").insert({
+    user_id: u.user.id, client_id: q.client_id, quotation_id: q.id, number,
+    subtotal: q.subtotal, discount: q.discount, tax: q.tax, total: q.total,
+    items: q.items, status: "unpaid", notes: q.notes, terms: q.terms,
+  });
+  if (error) return toast.error(error.message);
+  await supabase.from("quotations").update({ status: "accepted" }).eq("id", q.id);
+  toast.success(`Invoice ${number} created`);
+  qc.invalidateQueries({ queryKey: ["quotations"] });
+  qc.invalidateQueries({ queryKey: ["invoices"] });
+}
+
+function NewQuotationDialog({ onDone }: { onDone: () => void }) {
+  const [clientId, setClientId] = useState<string>("");
+  const [notes, setNotes] = useState("");
+  const [terms, setTerms] = useState("");
+  const [discount, setDiscount] = useState("0");
+  const [items, setItems] = useState<Item[]>([{ name: "", qty: 1, unit_price: 0, tax: 0 }]);
+
+  const { data: clients } = useQuery({
+    queryKey: ["clients", "select"],
+    queryFn: async () => (await supabase.from("clients").select("id, client_name").order("client_name")).data ?? [],
+  });
+  const { data: services } = useQuery({
+    queryKey: ["services", "select"],
+    queryFn: async () => (await supabase.from("services").select("*").eq("active", true)).data ?? [],
+  });
+
+  const totals = useMemo(() => {
+    const subtotal = items.reduce((s, i) => s + i.qty * i.unit_price, 0);
+    const tax = items.reduce((s, i) => s + (i.qty * i.unit_price) * (i.tax / 100), 0);
+    const total = Math.max(0, subtotal - Number(discount || 0) + tax);
+    return { subtotal, tax, total };
+  }, [items, discount]);
+
+  function updateItem(i: number, patch: Partial<Item>) {
+    setItems(prev => prev.map((it, idx) => idx === i ? { ...it, ...patch } : it));
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    const { data: bp } = await supabase.from("business_profiles").select("quotation_prefix").eq("user_id", u.user.id).single();
+    const { count } = await supabase.from("quotations").select("id", { count: "exact", head: true });
+    const number = generateDocNumber(bp?.quotation_prefix ?? "QT", count ?? 0);
+    const { error } = await supabase.from("quotations").insert({
+      user_id: u.user.id,
+      client_id: clientId || null,
+      number,
+      subtotal: totals.subtotal,
+      discount: Number(discount) || 0,
+      tax: totals.tax,
+      total: totals.total,
+      items: items as any,
+      notes: notes || null,
+      terms: terms || null,
+      status: "draft",
+    });
+    if (error) return toast.error(error.message);
+    toast.success(`Quotation ${number} created`);
+    onDone();
+  }
+
+  return (
+    <DialogContent className="max-w-2xl">
+      <DialogHeader><DialogTitle>New quotation</DialogTitle></DialogHeader>
+      <form onSubmit={submit} className="space-y-4 max-h-[70vh] overflow-y-auto">
+        <div className="space-y-2">
+          <Label>Client</Label>
+          <Select value={clientId} onValueChange={setClientId}>
+            <SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger>
+            <SelectContent>{(clients ?? []).map(c => <SelectItem key={c.id} value={c.id}>{c.client_name}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center justify-between"><Label>Items</Label>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setItems([...items, { name: "", qty: 1, unit_price: 0, tax: 0 }])}><Plus className="size-3" />Add line</Button>
+          </div>
+          <div className="space-y-2">
+            {items.map((it, i) => (
+              <div key={i} className="grid grid-cols-[1fr_70px_100px_70px_auto] gap-2 items-center">
+                <Select value={it.service_id ?? ""} onValueChange={(v) => {
+                  const s = (services ?? []).find(x => x.id === v);
+                  if (s) updateItem(i, { service_id: v, name: s.name, unit_price: Number(s.unit_price), tax: Number(s.default_tax) });
+                }}>
+                  <SelectTrigger><SelectValue placeholder={it.name || "Pick service or type"} /></SelectTrigger>
+                  <SelectContent>{(services ?? []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+                </Select>
+                <Input type="number" min="1" value={it.qty} onChange={e => updateItem(i, { qty: Number(e.target.value) })} />
+                <Input type="number" step="0.01" value={it.unit_price} onChange={e => updateItem(i, { unit_price: Number(e.target.value) })} />
+                <Input type="number" step="0.01" value={it.tax} onChange={e => updateItem(i, { tax: Number(e.target.value) })} />
+                <Button type="button" size="icon" variant="ghost" onClick={() => setItems(items.filter((_, idx) => idx !== i))}><Trash2 className="size-4" /></Button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-2"><Label>Discount (MYR)</Label><Input type="number" step="0.01" value={discount} onChange={e => setDiscount(e.target.value)} /></div>
+        </div>
+
+        <div className="bg-muted/40 rounded-xl p-3 text-sm space-y-1">
+          <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatMYR(totals.subtotal)}</span></div>
+          <div className="flex justify-between"><span className="text-muted-foreground">Discount</span><span>−{formatMYR(Number(discount) || 0)}</span></div>
+          <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span>{formatMYR(totals.tax)}</span></div>
+          <div className="flex justify-between font-semibold text-base pt-1 border-t mt-1"><span>Total</span><span>{formatMYR(totals.total)}</span></div>
+        </div>
+
+        <div className="space-y-2"><Label>Notes</Label><Textarea rows={2} value={notes} onChange={e => setNotes(e.target.value)} /></div>
+        <div className="space-y-2"><Label>Terms & conditions</Label><Textarea rows={2} value={terms} onChange={e => setTerms(e.target.value)} /></div>
+        <DialogFooter><Button type="submit">Create quotation</Button></DialogFooter>
+      </form>
+    </DialogContent>
+  );
+}
