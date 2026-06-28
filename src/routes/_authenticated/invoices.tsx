@@ -8,11 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Receipt, Plus, DollarSign } from "lucide-react";
+import { Receipt, Plus, DollarSign, Download } from "lucide-react";
 import { toast } from "sonner";
 import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
 
 export const Route = createFileRoute("/_authenticated/invoices")({
   component: InvoicesPage,
