@@ -80,6 +80,7 @@ function ReceiptsPage() {
                   <div className="text-[11px] text-muted-foreground">{r.payment_method}</div>
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => downloadReceiptPdf(r)}><Download className="size-3" />PDF</Button>
+                <Button size="sm" variant="ghost" onClick={() => sendReceiptWhatsapp(r)}><MessageCircle className="size-3" />WhatsApp</Button>
               </div>
             </div>
           ))}
