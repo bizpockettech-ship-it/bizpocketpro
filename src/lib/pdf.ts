@@ -1,0 +1,240 @@
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import { formatMYR, formatDate } from "./format";
+
+type Business = any;
+type Client = any;
+type Item = { name: string; description?: string; qty: number; unit_price: number; tax: number };
+
+const BRAND = { r: 22, g: 163, b: 74 }; // #16A34A
+
+interface DocOptions {
+  type: "QUOTATION" | "INVOICE" | "RECEIPT";
+  number: string;
+  issue_date?: string | null;
+  due_date?: string | null;
+  business: Business | null;
+  client: Client | null;
+  items?: Item[];
+  subtotal?: number;
+  discount?: number;
+  tax?: number;
+  total?: number;
+  amount?: number; // receipts
+  amount_paid?: number;
+  payment_method?: string | null;
+  reference_number?: string | null;
+  invoice_number?: string | null;
+  notes?: string | null;
+  terms?: string | null;
+  status?: string | null;
+}
+
+export function generateDocumentPdf(opts: DocOptions) {
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const W = doc.internal.pageSize.getWidth();
+  const M = 40;
+  const b = opts.business ?? {};
+  const c = opts.client ?? {};
+
+  // Header band
+  doc.setFillColor(BRAND.r, BRAND.g, BRAND.b);
+  doc.rect(0, 0, W, 6, "F");
+
+  // Business
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.setTextColor(20, 20, 20);
+  doc.text(b.business_name ?? "Your Business", M, 50);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.setTextColor(90, 90, 90);
+  const bizLines = [
+    b.address, b.phone, b.email, b.website,
+    b.ssm_number ? `SSM: ${b.ssm_number}` : null,
+    b.tax_number ? `Tax: ${b.tax_number}` : null,
+  ].filter(Boolean) as string[];
+  bizLines.forEach((l, i) => doc.text(l, M, 66 + i * 12));
+
+  // Doc title block (right)
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(22);
+  doc.setTextColor(BRAND.r, BRAND.g, BRAND.b);
+  doc.text(opts.type, W - M, 50, { align: "right" });
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.setTextColor(60, 60, 60);
+  const meta: [string, string][] = [["No.", opts.number]];
+  if (opts.issue_date) meta.push(["Date", formatDate(opts.issue_date)]);
+  if (opts.due_date) meta.push(["Due", formatDate(opts.due_date)]);
+  if (opts.invoice_number) meta.push(["Invoice", opts.invoice_number]);
+  if (opts.status) meta.push(["Status", String(opts.status).toUpperCase()]);
+  meta.forEach(([k, v], i) => {
+    const y = 70 + i * 14;
+    doc.setTextColor(140, 140, 140);
+    doc.text(k, W - M - 110, y);
+    doc.setTextColor(30, 30, 30);
+    doc.text(v, W - M, y, { align: "right" });
+  });
+
+  const headerBottom = Math.max(66 + bizLines.length * 12, 70 + meta.length * 14) + 14;
+
+  // Bill To
+  doc.setDrawColor(230, 230, 230);
+  doc.line(M, headerBottom, W - M, headerBottom);
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
+  doc.setTextColor(140, 140, 140);
+  doc.text("BILL TO", M, headerBottom + 18);
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.setTextColor(20, 20, 20);
+  doc.text(c.client_name ?? "—", M, headerBottom + 34);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.setTextColor(90, 90, 90);
+  const clientLines = [c.contact_person, c.email, c.phone, c.address].filter(Boolean) as string[];
+  clientLines.forEach((l, i) => doc.text(l, M, headerBottom + 48 + i * 12));
+
+  let y = headerBottom + 48 + clientLines.length * 12 + 16;
+
+  // Items table (quotation/invoice)
+  if (opts.items && opts.items.length) {
+    autoTable(doc, {
+      startY: y,
+      head: [["#", "Description", "Qty", "Unit Price", "Tax %", "Amount"]],
+      body: opts.items.map((it, i) => {
+        const amt = it.qty * it.unit_price * (1 + (it.tax || 0) / 100);
+        return [
+          String(i + 1),
+          it.description ? `${it.name}\n${it.description}` : it.name,
+          String(it.qty),
+          formatMYR(it.unit_price),
+          `${it.tax || 0}%`,
+          formatMYR(amt),
+        ];
+      }),
+      styles: { fontSize: 9, cellPadding: 8, textColor: [40, 40, 40] },
+      headStyles: { fillColor: [245, 247, 245], textColor: [60, 60, 60], fontStyle: "bold" },
+      columnStyles: {
+        0: { cellWidth: 24 },
+        2: { halign: "right", cellWidth: 40 },
+        3: { halign: "right", cellWidth: 80 },
+        4: { halign: "right", cellWidth: 50 },
+        5: { halign: "right", cellWidth: 90 },
+      },
+      margin: { left: M, right: M },
+      theme: "plain",
+    });
+    y = (doc as any).lastAutoTable.finalY + 12;
+
+    // Totals
+    const totalsX = W - M - 220;
+    const row = (label: string, val: string, bold = false) => {
+      doc.setFont("helvetica", bold ? "bold" : "normal");
+      doc.setFontSize(bold ? 11 : 10);
+      doc.setTextColor(bold ? 20 : 90, bold ? 20 : 90, bold ? 20 : 90);
+      doc.text(label, totalsX, y);
+      doc.text(val, W - M, y, { align: "right" });
+      y += bold ? 18 : 14;
+    };
+    row("Subtotal", formatMYR(opts.subtotal ?? 0));
+    if ((opts.discount ?? 0) > 0) row("Discount", `−${formatMYR(opts.discount ?? 0)}`);
+    row("Tax", formatMYR(opts.tax ?? 0));
+    doc.setDrawColor(220, 220, 220);
+    doc.line(totalsX, y - 4, W - M, y - 4);
+    y += 4;
+    row("Total", formatMYR(opts.total ?? 0), true);
+    if (opts.amount_paid !== undefined && opts.type === "INVOICE") {
+      row("Paid", formatMYR(opts.amount_paid));
+      const outstanding = Math.max(0, (opts.total ?? 0) - (opts.amount_paid ?? 0));
+      row("Outstanding", formatMYR(outstanding), true);
+    }
+  }
+
+  // Receipt body
+  if (opts.type === "RECEIPT") {
+    doc.setFillColor(245, 250, 246);
+    doc.roundedRect(M, y, W - M * 2, 90, 8, 8, "F");
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(90, 90, 90);
+    doc.text("Amount received", M + 16, y + 26);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(20);
+    doc.setTextColor(BRAND.r, BRAND.g, BRAND.b);
+    doc.text(formatMYR(opts.amount ?? 0), M + 16, y + 52);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(90, 90, 90);
+    const info = [
+      opts.invoice_number ? `For invoice ${opts.invoice_number}` : null,
+      opts.payment_method ? `Method: ${opts.payment_method}` : null,
+      opts.reference_number ? `Reference: ${opts.reference_number}` : null,
+    ].filter(Boolean) as string[];
+    info.forEach((l, i) => doc.text(l, W - M - 16, y + 26 + i * 14, { align: "right" }));
+    y += 110;
+  }
+
+  // Bank details (quotations/invoices)
+  if ((opts.type === "INVOICE" || opts.type === "QUOTATION") && (b.bank_name || b.bank_account_number)) {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(140, 140, 140);
+    doc.text("PAYMENT DETAILS", M, y + 14);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(40, 40, 40);
+    const bank = [
+      b.bank_name && `Bank: ${b.bank_name}`,
+      b.bank_account_name && `Account name: ${b.bank_account_name}`,
+      b.bank_account_number && `Account no: ${b.bank_account_number}`,
+    ].filter(Boolean) as string[];
+    bank.forEach((l, i) => doc.text(l, M, y + 30 + i * 13));
+    y += 30 + bank.length * 13 + 8;
+  }
+
+  // Notes / terms
+  const writeBlock = (label: string, text: string) => {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(140, 140, 140);
+    doc.text(label, M, y + 14);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(60, 60, 60);
+    const lines = doc.splitTextToSize(text, W - M * 2);
+    doc.text(lines, M, y + 28);
+    y += 28 + lines.length * 12 + 6;
+  };
+  if (opts.notes) writeBlock("NOTES", opts.notes);
+  if (opts.terms) writeBlock("TERMS & CONDITIONS", opts.terms);
+
+  // Footer
+  const pageH = doc.internal.pageSize.getHeight();
+  doc.setDrawColor(235, 235, 235);
+  doc.line(M, pageH - 40, W - M, pageH - 40);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(150, 150, 150);
+  doc.text(`Generated by BizPocket · ${b.business_name ?? ""}`, M, pageH - 24);
+  doc.text(opts.number, W - M, pageH - 24, { align: "right" });
+
+  doc.save(`${opts.type.toLowerCase()}-${opts.number}.pdf`);
+}
+
+export async function fetchPdfContext(opts: { clientId?: string | null }) {
+  const { data: u } = await (await import("@/integrations/supabase/client")).supabase.auth.getUser();
+  const { supabase } = await import("@/integrations/supabase/client");
+  const [bp, cl] = await Promise.all([
+    u.user ? supabase.from("business_profiles").select("*").eq("user_id", u.user.id).maybeSingle() : Promise.resolve({ data: null }),
+    opts.clientId ? supabase.from("clients").select("*").eq("id", opts.clientId).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  return { business: (bp as any).data, client: (cl as any).data };
+}
