@@ -8,11 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Receipt, Plus, DollarSign } from "lucide-react";
+import { Receipt, Plus, DollarSign, Download } from "lucide-react";
 import { toast } from "sonner";
 import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
 
 export const Route = createFileRoute("/_authenticated/invoices")({
   component: InvoicesPage,
@@ -71,6 +72,7 @@ function InvoicesPage() {
                     <div className="font-semibold">{formatMYR(inv.total)}</div>
                     {outstanding > 0 && <div className="text-[11px] text-warning">Outstanding {formatMYR(outstanding)}</div>}
                   </div>
+                  <Button size="sm" variant="ghost" onClick={() => downloadInvoicePdf(inv)}><Download className="size-3" />PDF</Button>
                   {inv.status !== "paid" && (
                     <Button size="sm" onClick={() => setPaying(inv)}><DollarSign className="size-3" />Receive</Button>
                   )}
@@ -85,6 +87,19 @@ function InvoicesPage() {
     </div>
   );
 }
+
+async function downloadInvoicePdf(inv: any) {
+  try {
+    const { business, client } = await fetchPdfContext({ clientId: inv.client_id });
+    generateDocumentPdf({
+      type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date,
+      business, client, items: (inv.items as any) ?? [],
+      subtotal: Number(inv.subtotal), discount: Number(inv.discount), tax: Number(inv.tax), total: Number(inv.total),
+      amount_paid: Number(inv.amount_paid), notes: inv.notes, terms: inv.terms, status: inv.status,
+    });
+  } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
+}
+
 
 function PaymentDialog({ invoice, onClose, onDone }: { invoice: any; onClose: () => void; onDone: () => void }) {
   const outstanding = Math.max(0, Number(invoice.total) - Number(invoice.amount_paid));
