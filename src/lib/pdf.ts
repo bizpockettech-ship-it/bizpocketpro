@@ -229,6 +229,41 @@ export function generateDocumentPdf(opts: DocOptions) {
   doc.save(`${opts.type.toLowerCase()}-${opts.number}.pdf`);
 }
 
+function sanitizePhone(raw?: string | null): string | null {
+  if (!raw) return null;
+  let s = raw.replace(/[^\d+]/g, "");
+  if (s.startsWith("+")) s = s.slice(1);
+  if (s.startsWith("00")) s = s.slice(2);
+  if (s.startsWith("0")) s = "60" + s.slice(1); // Malaysian default
+  return s || null;
+}
+
+export function buildWhatsappShareUrl(opts: {
+  type: "QUOTATION" | "INVOICE" | "RECEIPT";
+  number: string;
+  amount: number;
+  business?: any;
+  client?: any;
+  dueDate?: string | null;
+}) {
+  const phone = sanitizePhone(opts.client?.phone);
+  const greeting = opts.client?.contact_person || opts.client?.client_name || "there";
+  const biz = opts.business?.business_name || "us";
+  const label = opts.type.charAt(0) + opts.type.slice(1).toLowerCase();
+  const lines = [
+    `Hi ${greeting},`,
+    "",
+    opts.type === "RECEIPT"
+      ? `Please find your ${label.toLowerCase()} ${opts.number} for ${formatMYR(opts.amount)} from ${biz} attached.`
+      : `Please find ${label.toLowerCase()} ${opts.number} for ${formatMYR(opts.amount)} from ${biz} attached.`,
+    opts.dueDate ? `Due date: ${formatDate(opts.dueDate)}` : "",
+    "",
+    "Thank you!",
+  ].filter(Boolean);
+  const text = encodeURIComponent(lines.join("\n"));
+  return phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+}
+
 export async function fetchPdfContext(opts: { clientId?: string | null }) {
   const { data: u } = await (await import("@/integrations/supabase/client")).supabase.auth.getUser();
   const { supabase } = await import("@/integrations/supabase/client");
@@ -238,3 +273,4 @@ export async function fetchPdfContext(opts: { clientId?: string | null }) {
   ]);
   return { business: (bp as any).data, client: (cl as any).data };
 }
+
