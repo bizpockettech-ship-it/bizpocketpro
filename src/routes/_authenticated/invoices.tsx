@@ -88,6 +88,19 @@ function InvoicesPage() {
   );
 }
 
+async function downloadInvoicePdf(inv: any) {
+  try {
+    const { business, client } = await fetchPdfContext({ clientId: inv.client_id });
+    generateDocumentPdf({
+      type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date,
+      business, client, items: (inv.items as any) ?? [],
+      subtotal: Number(inv.subtotal), discount: Number(inv.discount), tax: Number(inv.tax), total: Number(inv.total),
+      amount_paid: Number(inv.amount_paid), notes: inv.notes, terms: inv.terms, status: inv.status,
+    });
+  } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
+}
+
+
 function PaymentDialog({ invoice, onClose, onDone }: { invoice: any; onClose: () => void; onDone: () => void }) {
   const outstanding = Math.max(0, Number(invoice.total) - Number(invoice.amount_paid));
   const [amount, setAmount] = useState(String(outstanding));
