@@ -89,6 +89,18 @@ function QuotationsPage() {
   );
 }
 
+async function downloadQuotationPdf(q: any) {
+  try {
+    const { business, client } = await fetchPdfContext({ clientId: q.client_id });
+    generateDocumentPdf({
+      type: "QUOTATION", number: q.number, issue_date: q.issue_date,
+      business, client, items: (q.items as any) ?? [],
+      subtotal: Number(q.subtotal), discount: Number(q.discount), tax: Number(q.tax), total: Number(q.total),
+      notes: q.notes, terms: q.terms, status: q.status,
+    });
+  } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
+}
+
 async function convertToInvoice(q: any, qc: any) {
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) return;
