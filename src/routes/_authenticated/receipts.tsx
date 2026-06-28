@@ -28,6 +28,23 @@ async function downloadReceiptPdf(r: any) {
   } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
 }
 
+async function sendReceiptWhatsapp(r: any) {
+  try {
+    const { business, client } = await fetchPdfContext({ clientId: r.client_id });
+    generateDocumentPdf({
+      type: "RECEIPT", number: r.number, issue_date: r.payment_date,
+      business, client,
+      amount: Number(r.amount),
+      payment_method: r.payment_method,
+      reference_number: r.reference_number,
+      invoice_number: r.invoices?.number ?? null,
+    });
+    const url = buildWhatsappShareUrl({ type: "RECEIPT", number: r.number, amount: Number(r.amount), business, client });
+    window.open(url, "_blank", "noopener");
+    toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
+  } catch (e: any) { toast.error(e.message ?? "Failed to share via WhatsApp"); }
+}
+
 function ReceiptsPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["receipts"],
