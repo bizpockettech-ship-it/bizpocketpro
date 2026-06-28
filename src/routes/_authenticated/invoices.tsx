@@ -73,6 +73,7 @@ function InvoicesPage() {
                     {outstanding > 0 && <div className="text-[11px] text-warning">Outstanding {formatMYR(outstanding)}</div>}
                   </div>
                   <Button size="sm" variant="ghost" onClick={() => downloadInvoicePdf(inv)}><Download className="size-3" />PDF</Button>
+                  <Button size="sm" variant="ghost" onClick={() => sendInvoiceWhatsapp(inv)}><MessageCircle className="size-3" />WhatsApp</Button>
                   {inv.status !== "paid" && (
                     <Button size="sm" onClick={() => setPaying(inv)}><DollarSign className="size-3" />Receive</Button>
                   )}
