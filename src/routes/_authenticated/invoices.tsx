@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Receipt, Plus, DollarSign, Download } from "lucide-react";
+import { Receipt, Plus, DollarSign, Download, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
+import { generateDocumentPdf, fetchPdfContext, buildWhatsappShareUrl } from "@/lib/pdf";
 
 export const Route = createFileRoute("/_authenticated/invoices")({
   component: InvoicesPage,
@@ -73,6 +73,7 @@ function InvoicesPage() {
                     {outstanding > 0 && <div className="text-[11px] text-warning">Outstanding {formatMYR(outstanding)}</div>}
                   </div>
                   <Button size="sm" variant="ghost" onClick={() => downloadInvoicePdf(inv)}><Download className="size-3" />PDF</Button>
+                  <Button size="sm" variant="ghost" onClick={() => sendInvoiceWhatsapp(inv)}><MessageCircle className="size-3" />WhatsApp</Button>
                   {inv.status !== "paid" && (
                     <Button size="sm" onClick={() => setPaying(inv)}><DollarSign className="size-3" />Receive</Button>
                   )}
@@ -98,6 +99,21 @@ async function downloadInvoicePdf(inv: any) {
       amount_paid: Number(inv.amount_paid), notes: inv.notes, terms: inv.terms, status: inv.status,
     });
   } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
+}
+
+async function sendInvoiceWhatsapp(inv: any) {
+  try {
+    const { business, client } = await fetchPdfContext({ clientId: inv.client_id });
+    generateDocumentPdf({
+      type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date,
+      business, client, items: (inv.items as any) ?? [],
+      subtotal: Number(inv.subtotal), discount: Number(inv.discount), tax: Number(inv.tax), total: Number(inv.total),
+      amount_paid: Number(inv.amount_paid), notes: inv.notes, terms: inv.terms, status: inv.status,
+    });
+    const url = buildWhatsappShareUrl({ type: "INVOICE", number: inv.number, amount: Number(inv.total), business, client, dueDate: inv.due_date });
+    window.open(url, "_blank", "noopener");
+    toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
+  } catch (e: any) { toast.error(e.message ?? "Failed to share via WhatsApp"); }
 }
 
 

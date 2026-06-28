@@ -10,12 +10,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, FileText, Trash2, Download } from "lucide-react";
+import { Plus, FileText, Trash2, Download, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
+import { generateDocumentPdf, fetchPdfContext, buildWhatsappShareUrl } from "@/lib/pdf";
 
 export const Route = createFileRoute("/_authenticated/quotations")({
   component: QuotationsPage,
@@ -77,6 +77,7 @@ function QuotationsPage() {
               <div className="flex items-center gap-3">
                 <div className="font-semibold">{formatMYR(q.total)}</div>
                 <Button size="sm" variant="ghost" onClick={() => downloadQuotationPdf(q)}><Download className="size-3" />PDF</Button>
+                <Button size="sm" variant="ghost" onClick={() => sendQuotationWhatsapp(q)}><MessageCircle className="size-3" />WhatsApp</Button>
                 {q.status !== "accepted" && (
                   <Button size="sm" variant="outline" onClick={() => convertToInvoice(q, qc)}>Convert</Button>
                 )}
@@ -99,6 +100,21 @@ async function downloadQuotationPdf(q: any) {
       notes: q.notes, terms: q.terms, status: q.status,
     });
   } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
+}
+
+async function sendQuotationWhatsapp(q: any) {
+  try {
+    const { business, client } = await fetchPdfContext({ clientId: q.client_id });
+    generateDocumentPdf({
+      type: "QUOTATION", number: q.number, issue_date: q.issue_date,
+      business, client, items: (q.items as any) ?? [],
+      subtotal: Number(q.subtotal), discount: Number(q.discount), tax: Number(q.tax), total: Number(q.total),
+      notes: q.notes, terms: q.terms, status: q.status,
+    });
+    const url = buildWhatsappShareUrl({ type: "QUOTATION", number: q.number, amount: Number(q.total), business, client });
+    window.open(url, "_blank", "noopener");
+    toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
+  } catch (e: any) { toast.error(e.message ?? "Failed to share via WhatsApp"); }
 }
 
 async function convertToInvoice(q: any, qc: any) {

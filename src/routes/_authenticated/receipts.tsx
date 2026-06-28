@@ -3,12 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
-import { FileCheck, Download } from "lucide-react";
+import { FileCheck, Download, MessageCircle } from "lucide-react";
 import { formatMYR, formatDate } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
+import { generateDocumentPdf, fetchPdfContext, buildWhatsappShareUrl } from "@/lib/pdf";
 
 export const Route = createFileRoute("/_authenticated/receipts")({
   component: ReceiptsPage,
@@ -26,6 +26,23 @@ async function downloadReceiptPdf(r: any) {
       invoice_number: r.invoices?.number ?? null,
     });
   } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
+}
+
+async function sendReceiptWhatsapp(r: any) {
+  try {
+    const { business, client } = await fetchPdfContext({ clientId: r.client_id });
+    generateDocumentPdf({
+      type: "RECEIPT", number: r.number, issue_date: r.payment_date,
+      business, client,
+      amount: Number(r.amount),
+      payment_method: r.payment_method,
+      reference_number: r.reference_number,
+      invoice_number: r.invoices?.number ?? null,
+    });
+    const url = buildWhatsappShareUrl({ type: "RECEIPT", number: r.number, amount: Number(r.amount), business, client });
+    window.open(url, "_blank", "noopener");
+    toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
+  } catch (e: any) { toast.error(e.message ?? "Failed to share via WhatsApp"); }
 }
 
 function ReceiptsPage() {
@@ -63,6 +80,7 @@ function ReceiptsPage() {
                   <div className="text-[11px] text-muted-foreground">{r.payment_method}</div>
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => downloadReceiptPdf(r)}><Download className="size-3" />PDF</Button>
+                <Button size="sm" variant="ghost" onClick={() => sendReceiptWhatsapp(r)}><MessageCircle className="size-3" />WhatsApp</Button>
               </div>
             </div>
           ))}
