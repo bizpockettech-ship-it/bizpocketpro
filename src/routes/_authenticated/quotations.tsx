@@ -76,6 +76,7 @@ function QuotationsPage() {
               </div>
               <div className="flex items-center gap-3">
                 <div className="font-semibold">{formatMYR(q.total)}</div>
+                <Button size="sm" variant="ghost" onClick={() => downloadQuotationPdf(q)}><Download className="size-3" />PDF</Button>
                 {q.status !== "accepted" && (
                   <Button size="sm" variant="outline" onClick={() => convertToInvoice(q, qc)}>Convert</Button>
                 )}
