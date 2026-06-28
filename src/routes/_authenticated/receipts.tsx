@@ -3,20 +3,37 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
-import { FileCheck } from "lucide-react";
+import { FileCheck, Download } from "lucide-react";
 import { formatMYR, formatDate } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
 
 export const Route = createFileRoute("/_authenticated/receipts")({
   component: ReceiptsPage,
 });
+
+async function downloadReceiptPdf(r: any) {
+  try {
+    const { business, client } = await fetchPdfContext({ clientId: r.client_id });
+    generateDocumentPdf({
+      type: "RECEIPT", number: r.number, issue_date: r.payment_date,
+      business, client,
+      amount: Number(r.amount),
+      payment_method: r.payment_method,
+      reference_number: r.reference_number,
+      invoice_number: r.invoices?.number ?? null,
+    });
+  } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
+}
 
 function ReceiptsPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["receipts"],
     queryFn: async () => {
       const { data, error } = await supabase.from("receipts")
-        .select("*, clients(client_name), invoices(number)")
+        .select("*, clients(*), invoices(number)")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
@@ -40,9 +57,12 @@ function ReceiptsPage() {
                   {r.clients?.client_name ?? "—"} · Invoice {r.invoices?.number ?? "—"} · {formatDate(r.payment_date)}
                 </div>
               </div>
-              <div className="text-right">
-                <div className="font-semibold">{formatMYR(r.amount)}</div>
-                <div className="text-[11px] text-muted-foreground">{r.payment_method}</div>
+              <div className="flex items-center gap-3">
+                <div className="text-right">
+                  <div className="font-semibold">{formatMYR(r.amount)}</div>
+                  <div className="text-[11px] text-muted-foreground">{r.payment_method}</div>
+                </div>
+                <Button size="sm" variant="ghost" onClick={() => downloadReceiptPdf(r)}><Download className="size-3" />PDF</Button>
               </div>
             </div>
           ))}
