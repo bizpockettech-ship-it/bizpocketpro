@@ -137,9 +137,8 @@ function RecentList({ title, icon: Icon, to, rows, loading }: any) {
       </div>
     </div>
   );
-    </div>
-  );
 }
+
 
 function OnboardingChecklist() {
   const { data, isLoading } = useQuery({
