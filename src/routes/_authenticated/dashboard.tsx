@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Plus, TrendingUp, AlertCircle, Wallet, Receipt, Users, FileText } from "lucide-react";
+import { Plus, TrendingUp, AlertCircle, Wallet, Receipt, Users, FileText, CheckCircle2, Circle, Sparkles } from "lucide-react";
 import { formatMYR, formatDate } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -67,7 +67,10 @@ function Dashboard() {
         }
       />
 
+      <OnboardingChecklist />
+
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+
         {stats.map((s) => (
           <div key={s.label} className="bg-card border rounded-2xl p-5 shadow-soft">
             <div className="flex items-center justify-between">
@@ -135,3 +138,83 @@ function RecentList({ title, icon: Icon, to, rows, loading }: any) {
     </div>
   );
 }
+
+
+function OnboardingChecklist() {
+  const { data, isLoading } = useQuery({
+    queryKey: ["onboarding-checklist"],
+    queryFn: async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return null;
+      const [bp, c, s, q, inv, exp] = await Promise.all([
+        supabase.from("business_profiles").select("business_name").eq("user_id", u.user.id).maybeSingle(),
+        supabase.from("clients").select("id", { count: "exact", head: true }),
+        supabase.from("services").select("id", { count: "exact", head: true }),
+        supabase.from("quotations").select("id", { count: "exact", head: true }),
+        supabase.from("invoices").select("id", { count: "exact", head: true }),
+        supabase.from("expenses").select("id", { count: "exact", head: true }),
+      ]);
+      return {
+        profile: !!bp.data?.business_name,
+        client: (c.count ?? 0) > 0,
+        service: (s.count ?? 0) > 0,
+        quotation: (q.count ?? 0) > 0,
+        invoice: (inv.count ?? 0) > 0,
+        expense: (exp.count ?? 0) > 0,
+      };
+    },
+  });
+
+  if (isLoading || !data) return null;
+
+  const tasks = [
+    { key: "profile", label: "Company Profile", done: data.profile, to: "/settings" },
+    { key: "client", label: "Client Added", done: data.client, to: "/clients" },
+    { key: "service", label: "Service Added", done: data.service, to: "/services" },
+    { key: "quotation", label: "First Quotation Created", done: data.quotation, to: "/quotations" },
+    { key: "invoice", label: "Create your first Invoice", done: data.invoice, to: "/invoices" },
+    { key: "expense", label: "Add your first Expense", done: data.expense, to: "/expenses" },
+  ];
+  const completed = tasks.filter((t) => t.done).length;
+  const pct = Math.round((completed / tasks.length) * 100);
+  if (completed === tasks.length) return null;
+
+  return (
+    <div className="mb-6 rounded-2xl border bg-gradient-to-br from-primary/5 via-card to-card p-5 shadow-soft">
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <div className="flex items-center gap-2">
+            <Sparkles className="size-4 text-primary" />
+            <span className="text-sm font-medium">You're {pct}% set up!</span>
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            Complete the remaining steps to unlock the full BizPocket experience.
+          </p>
+        </div>
+        <div className="text-right">
+          <div className="text-2xl font-semibold tracking-tight text-primary">{completed}<span className="text-muted-foreground text-base">/{tasks.length}</span></div>
+        </div>
+      </div>
+      <div className="mt-3 h-1.5 rounded-full bg-muted overflow-hidden">
+        <div className="h-full bg-gradient-to-r from-primary to-primary/70 rounded-full transition-all" style={{ width: `${pct}%` }} />
+      </div>
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+        {tasks.map((t) => (
+          <Link
+            key={t.key}
+            to={t.to}
+            className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition hover:bg-accent/40 ${t.done ? "opacity-70" : ""}`}
+          >
+            {t.done ? (
+              <CheckCircle2 className="size-4 text-success shrink-0" />
+            ) : (
+              <Circle className="size-4 text-muted-foreground shrink-0" />
+            )}
+            <span className={t.done ? "line-through text-muted-foreground" : ""}>{t.label}</span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
