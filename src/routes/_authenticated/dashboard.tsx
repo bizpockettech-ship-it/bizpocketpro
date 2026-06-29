@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Plus, TrendingUp, AlertCircle, Wallet, Receipt, Users, FileText } from "lucide-react";
+import { Plus, TrendingUp, AlertCircle, Wallet, Receipt, Users, FileText, CheckCircle2, Circle, Sparkles } from "lucide-react";
 import { formatMYR, formatDate } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 
