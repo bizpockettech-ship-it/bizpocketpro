@@ -14,8 +14,9 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 async function loadStats() {
   const today = new Date(); today.setHours(0,0,0,0);
   const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
-  const [invoices, expenses, clients, recentInvoices, recentQuotations] = await Promise.all([
+  const [invoices, receipts, expenses, clients, recentInvoices, recentQuotations] = await Promise.all([
     supabase.from("invoices").select("total, amount_paid, status, issue_date, due_date"),
+    supabase.from("receipts").select("amount, payment_date"),
     supabase.from("expenses").select("amount, expense_date"),
     supabase.from("clients").select("id", { count: "exact", head: true }),
     supabase.from("invoices").select("id, number, total, status, issue_date, clients(client_name)").order("created_at", { ascending: false }).limit(5),
@@ -23,13 +24,15 @@ async function loadStats() {
   ]);
 
   const invs = invoices.data ?? [];
+  const rcps = receipts.data ?? [];
   const exps = expenses.data ?? [];
 
   const todayStr = today.toISOString().slice(0,10);
   const monthStartStr = monthStart.toISOString().slice(0,10);
 
-  const todayRev = invs.filter(i => i.issue_date === todayStr).reduce((s,i) => s + Number(i.amount_paid ?? 0), 0);
-  const monthRev = invs.filter(i => i.issue_date >= monthStartStr).reduce((s,i) => s + Number(i.amount_paid ?? 0), 0);
+  // Revenue = actual payments received (from receipts), by payment date
+  const todayRev = rcps.filter(r => r.payment_date === todayStr).reduce((s,r) => s + Number(r.amount ?? 0), 0);
+  const monthRev = rcps.filter(r => r.payment_date >= monthStartStr).reduce((s,r) => s + Number(r.amount ?? 0), 0);
   const outstanding = invs.reduce((s,i) => s + Math.max(0, Number(i.total ?? 0) - Number(i.amount_paid ?? 0)), 0);
   const monthExp = exps.filter(e => e.expense_date >= monthStartStr).reduce((s,e) => s + Number(e.amount ?? 0), 0);
   const profit = monthRev - monthExp;
