@@ -92,6 +92,36 @@ function SettingsPage() {
         <Skeleton className="h-96 w-full" />
       ) : (
         <form onSubmit={save} className="bg-card border rounded-2xl p-6 shadow-soft space-y-6 max-w-3xl">
+          <Section title="Brand">
+            <div className="md:col-span-2 flex items-center gap-4">
+              <div className="size-20 rounded-xl border bg-muted/40 flex items-center justify-center overflow-hidden">
+                {logoPreview ? (
+                  <img src={logoPreview} alt="Logo" className="size-full object-contain" />
+                ) : (
+                  <span className="text-xs text-muted-foreground">No logo</span>
+                )}
+              </div>
+              <div className="space-y-2">
+                <input
+                  id="logo-input"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="hidden"
+                  onChange={(e) => e.target.files?.[0] && uploadLogo(e.target.files[0])}
+                />
+                <div className="flex gap-2">
+                  <Button type="button" variant="outline" onClick={() => document.getElementById("logo-input")?.click()}>
+                    {form.logo_url ? "Replace logo" : "Upload logo"}
+                  </Button>
+                  {form.logo_url && (
+                    <Button type="button" variant="ghost" onClick={removeLogo}>Remove</Button>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">PNG, JPG or WEBP, up to 2MB. Appears on quotations, invoices, and receipts.</p>
+              </div>
+            </div>
+          </Section>
+
           <Section title="Business">
             <Field label="Business name *"><Input required value={form.business_name ?? ""} onChange={e => setForm({...form, business_name: e.target.value})} /></Field>
             <Field label="Owner name"><Input value={form.owner_name ?? ""} onChange={e => setForm({...form, owner_name: e.target.value})} /></Field>
