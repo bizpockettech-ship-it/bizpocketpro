@@ -14,11 +14,17 @@ function ReportsPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["reports"],
     queryFn: async () => {
-      const [inv, exp] = await Promise.all([
-        supabase.from("invoices").select("issue_date, amount_paid, total"),
+      const [rcp, exp] = await Promise.all([
+        supabase.from("receipts").select("payment_date, amount"),
         supabase.from("expenses").select("expense_date, amount"),
       ]);
       const months: Record<string, { month: string; revenue: number; expenses: number }> = {};
+      const monthKey = (d: string) => d?.slice(0, 7);
+      (rcp.data ?? []).forEach((r: any) => {
+        const k = monthKey(r.payment_date); if (!k) return;
+        months[k] ??= { month: k, revenue: 0, expenses: 0 };
+        months[k].revenue += Number(r.amount ?? 0);
+      });
       const monthKey = (d: string) => d?.slice(0, 7);
       (inv.data ?? []).forEach((i: any) => {
         const k = monthKey(i.issue_date); if (!k) return;
