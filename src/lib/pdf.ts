@@ -285,3 +285,44 @@ export async function fetchPdfContext(opts: { clientId?: string | null }) {
   return { business: (bp as any).data, client: (cl as any).data };
 }
 
+function fitLogo(w: number, h: number, maxW: number, maxH: number) {
+  const r = Math.min(maxW / w, maxH / h, 1);
+  return { w: w * r, h: h * r };
+}
+
+async function loadLogoDataUrl(logoPath?: string | null): Promise<{ dataUrl: string; format: "PNG" | "JPEG" | "WEBP"; width: number; height: number } | null> {
+  if (!logoPath) return null;
+  try {
+    const { supabase } = await import("@/integrations/supabase/client");
+    let blob: Blob | null = null;
+    if (/^https?:\/\//i.test(logoPath)) {
+      const res = await fetch(logoPath);
+      if (!res.ok) return null;
+      blob = await res.blob();
+    } else {
+      const { data, error } = await supabase.storage.from("business-logos").download(logoPath);
+      if (error || !data) return null;
+      blob = data;
+    }
+    const dataUrl: string = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.onerror = reject;
+      r.readAsDataURL(blob!);
+    });
+    const type = (blob.type || "").toLowerCase();
+    const format: "PNG" | "JPEG" | "WEBP" =
+      type.includes("jpeg") || type.includes("jpg") ? "JPEG" : type.includes("webp") ? "WEBP" : "PNG";
+    const dims = await new Promise<{ width: number; height: number }>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve({ width: img.naturalWidth || 200, height: img.naturalHeight || 200 });
+      img.onerror = reject;
+      img.src = dataUrl;
+    });
+    return { dataUrl, format, ...dims };
+  } catch {
+    return null;
+  }
+}
+
+
