@@ -30,6 +30,18 @@ function SettingsPage() {
   const [form, setForm] = useState<any>(null);
   useEffect(() => { if (data) setForm(data); }, [data]);
 
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      if (!form?.logo_url) { setLogoPreview(null); return; }
+      const { data } = await supabase.storage.from("business-logos").createSignedUrl(form.logo_url, 300);
+      if (!cancelled) setLogoPreview(data?.signedUrl ?? null);
+    }
+    load();
+    return () => { cancelled = true; };
+  }, [form?.logo_url]);
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!form) return;
@@ -39,10 +51,38 @@ function SettingsPage() {
       tax_number: form.tax_number, bank_name: form.bank_name, bank_account_name: form.bank_account_name,
       bank_account_number: form.bank_account_number, invoice_prefix: form.invoice_prefix,
       quotation_prefix: form.quotation_prefix, receipt_prefix: form.receipt_prefix,
+      logo_url: form.logo_url,
     }).eq("id", form.id);
     if (error) return toast.error(error.message);
     toast.success("Settings saved");
     qc.invalidateQueries({ queryKey: ["business_profile"] });
+  }
+
+  async function uploadLogo(file: File) {
+    if (!file.type.startsWith("image/")) return toast.error("Please choose an image file");
+    if (file.size > 2 * 1024 * 1024) return toast.error("Logo must be under 2MB");
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+    const path = `${u.user.id}/logo-${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from("business-logos").upload(path, file, { upsert: true, contentType: file.type });
+    if (error) return toast.error(error.message);
+    const oldPath = form.logo_url;
+    const { error: dbErr } = await supabase.from("business_profiles").update({ logo_url: path }).eq("id", form.id);
+    if (dbErr) return toast.error(dbErr.message);
+    if (oldPath && oldPath !== path) await supabase.storage.from("business-logos").remove([oldPath]);
+    setForm({ ...form, logo_url: path });
+    qc.invalidateQueries({ queryKey: ["business_profile"] });
+    toast.success("Logo updated");
+  }
+
+  async function removeLogo() {
+    if (!form?.logo_url) return;
+    await supabase.storage.from("business-logos").remove([form.logo_url]);
+    await supabase.from("business_profiles").update({ logo_url: null }).eq("id", form.id);
+    setForm({ ...form, logo_url: null });
+    qc.invalidateQueries({ queryKey: ["business_profile"] });
+    toast.success("Logo removed");
   }
 
   return (
