@@ -30,7 +30,7 @@ interface DocOptions {
   status?: string | null;
 }
 
-export function generateDocumentPdf(opts: DocOptions) {
+export async function generateDocumentPdf(opts: DocOptions) {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
   const M = 40;
