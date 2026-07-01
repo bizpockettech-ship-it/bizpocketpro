@@ -30,6 +30,18 @@ function SettingsPage() {
   const [form, setForm] = useState<any>(null);
   useEffect(() => { if (data) setForm(data); }, [data]);
 
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      if (!form?.logo_url) { setLogoPreview(null); return; }
+      const { data } = await supabase.storage.from("business-logos").createSignedUrl(form.logo_url, 300);
+      if (!cancelled) setLogoPreview(data?.signedUrl ?? null);
+    }
+    load();
+    return () => { cancelled = true; };
+  }, [form?.logo_url]);
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!form) return;
@@ -39,10 +51,38 @@ function SettingsPage() {
       tax_number: form.tax_number, bank_name: form.bank_name, bank_account_name: form.bank_account_name,
       bank_account_number: form.bank_account_number, invoice_prefix: form.invoice_prefix,
       quotation_prefix: form.quotation_prefix, receipt_prefix: form.receipt_prefix,
+      logo_url: form.logo_url,
     }).eq("id", form.id);
     if (error) return toast.error(error.message);
     toast.success("Settings saved");
     qc.invalidateQueries({ queryKey: ["business_profile"] });
+  }
+
+  async function uploadLogo(file: File) {
+    if (!file.type.startsWith("image/")) return toast.error("Please choose an image file");
+    if (file.size > 2 * 1024 * 1024) return toast.error("Logo must be under 2MB");
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+    const path = `${u.user.id}/logo-${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from("business-logos").upload(path, file, { upsert: true, contentType: file.type });
+    if (error) return toast.error(error.message);
+    const oldPath = form.logo_url;
+    const { error: dbErr } = await supabase.from("business_profiles").update({ logo_url: path }).eq("id", form.id);
+    if (dbErr) return toast.error(dbErr.message);
+    if (oldPath && oldPath !== path) await supabase.storage.from("business-logos").remove([oldPath]);
+    setForm({ ...form, logo_url: path });
+    qc.invalidateQueries({ queryKey: ["business_profile"] });
+    toast.success("Logo updated");
+  }
+
+  async function removeLogo() {
+    if (!form?.logo_url) return;
+    await supabase.storage.from("business-logos").remove([form.logo_url]);
+    await supabase.from("business_profiles").update({ logo_url: null }).eq("id", form.id);
+    setForm({ ...form, logo_url: null });
+    qc.invalidateQueries({ queryKey: ["business_profile"] });
+    toast.success("Logo removed");
   }
 
   return (
@@ -52,6 +92,36 @@ function SettingsPage() {
         <Skeleton className="h-96 w-full" />
       ) : (
         <form onSubmit={save} className="bg-card border rounded-2xl p-6 shadow-soft space-y-6 max-w-3xl">
+          <Section title="Brand">
+            <div className="md:col-span-2 flex items-center gap-4">
+              <div className="size-20 rounded-xl border bg-muted/40 flex items-center justify-center overflow-hidden">
+                {logoPreview ? (
+                  <img src={logoPreview} alt="Logo" className="size-full object-contain" />
+                ) : (
+                  <span className="text-xs text-muted-foreground">No logo</span>
+                )}
+              </div>
+              <div className="space-y-2">
+                <input
+                  id="logo-input"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="hidden"
+                  onChange={(e) => e.target.files?.[0] && uploadLogo(e.target.files[0])}
+                />
+                <div className="flex gap-2">
+                  <Button type="button" variant="outline" onClick={() => document.getElementById("logo-input")?.click()}>
+                    {form.logo_url ? "Replace logo" : "Upload logo"}
+                  </Button>
+                  {form.logo_url && (
+                    <Button type="button" variant="ghost" onClick={removeLogo}>Remove</Button>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">PNG, JPG or WEBP, up to 2MB. Appears on quotations, invoices, and receipts.</p>
+              </div>
+            </div>
+          </Section>
+
           <Section title="Business">
             <Field label="Business name *"><Input required value={form.business_name ?? ""} onChange={e => setForm({...form, business_name: e.target.value})} /></Field>
             <Field label="Owner name"><Input value={form.owner_name ?? ""} onChange={e => setForm({...form, owner_name: e.target.value})} /></Field>

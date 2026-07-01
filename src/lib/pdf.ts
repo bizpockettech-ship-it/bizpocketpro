@@ -30,7 +30,7 @@ interface DocOptions {
   status?: string | null;
 }
 
-export function generateDocumentPdf(opts: DocOptions) {
+export async function generateDocumentPdf(opts: DocOptions) {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
   const M = 40;
@@ -42,10 +42,21 @@ export function generateDocumentPdf(opts: DocOptions) {
   doc.rect(0, 0, W, 6, "F");
 
   // Business
+  // Logo (optional)
+  const logo = await loadLogoDataUrl(b.logo_url);
+  let textX = M;
+  if (logo) {
+    try {
+      const { w, h } = fitLogo(logo.width, logo.height, 70, 50);
+      doc.addImage(logo.dataUrl, logo.format, M, 30, w, h);
+      textX = M + w + 12;
+    } catch { /* ignore bad image */ }
+  }
+
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
   doc.setTextColor(20, 20, 20);
-  doc.text(b.business_name ?? "Your Business", M, 50);
+  doc.text(b.business_name ?? "Your Business", textX, 50);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
@@ -55,7 +66,7 @@ export function generateDocumentPdf(opts: DocOptions) {
     b.ssm_number ? `SSM: ${b.ssm_number}` : null,
     b.tax_number ? `Tax: ${b.tax_number}` : null,
   ].filter(Boolean) as string[];
-  bizLines.forEach((l, i) => doc.text(l, M, 66 + i * 12));
+  bizLines.forEach((l, i) => doc.text(l, textX, 66 + i * 12));
 
   // Doc title block (right)
   doc.setFont("helvetica", "bold");
@@ -273,4 +284,45 @@ export async function fetchPdfContext(opts: { clientId?: string | null }) {
   ]);
   return { business: (bp as any).data, client: (cl as any).data };
 }
+
+function fitLogo(w: number, h: number, maxW: number, maxH: number) {
+  const r = Math.min(maxW / w, maxH / h, 1);
+  return { w: w * r, h: h * r };
+}
+
+async function loadLogoDataUrl(logoPath?: string | null): Promise<{ dataUrl: string; format: "PNG" | "JPEG" | "WEBP"; width: number; height: number } | null> {
+  if (!logoPath) return null;
+  try {
+    const { supabase } = await import("@/integrations/supabase/client");
+    let blob: Blob | null = null;
+    if (/^https?:\/\//i.test(logoPath)) {
+      const res = await fetch(logoPath);
+      if (!res.ok) return null;
+      blob = await res.blob();
+    } else {
+      const { data, error } = await supabase.storage.from("business-logos").download(logoPath);
+      if (error || !data) return null;
+      blob = data;
+    }
+    const dataUrl: string = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.onerror = reject;
+      r.readAsDataURL(blob!);
+    });
+    const type = (blob.type || "").toLowerCase();
+    const format: "PNG" | "JPEG" | "WEBP" =
+      type.includes("jpeg") || type.includes("jpg") ? "JPEG" : type.includes("webp") ? "WEBP" : "PNG";
+    const dims = await new Promise<{ width: number; height: number }>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve({ width: img.naturalWidth || 200, height: img.naturalHeight || 200 });
+      img.onerror = reject;
+      img.src = dataUrl;
+    });
+    return { dataUrl, format, ...dims };
+  } catch {
+    return null;
+  }
+}
+
 
