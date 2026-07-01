@@ -42,10 +42,21 @@ export async function generateDocumentPdf(opts: DocOptions) {
   doc.rect(0, 0, W, 6, "F");
 
   // Business
+  // Logo (optional)
+  const logo = await loadLogoDataUrl(b.logo_url);
+  let textX = M;
+  if (logo) {
+    try {
+      const { w, h } = fitLogo(logo.width, logo.height, 70, 50);
+      doc.addImage(logo.dataUrl, logo.format, M, 30, w, h);
+      textX = M + w + 12;
+    } catch { /* ignore bad image */ }
+  }
+
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
   doc.setTextColor(20, 20, 20);
-  doc.text(b.business_name ?? "Your Business", M, 50);
+  doc.text(b.business_name ?? "Your Business", textX, 50);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
@@ -55,7 +66,7 @@ export async function generateDocumentPdf(opts: DocOptions) {
     b.ssm_number ? `SSM: ${b.ssm_number}` : null,
     b.tax_number ? `Tax: ${b.tax_number}` : null,
   ].filter(Boolean) as string[];
-  bizLines.forEach((l, i) => doc.text(l, M, 66 + i * 12));
+  bizLines.forEach((l, i) => doc.text(l, textX, 66 + i * 12));
 
   // Doc title block (right)
   doc.setFont("helvetica", "bold");
