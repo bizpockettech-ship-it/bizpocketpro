@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Users, Search } from "lucide-react";
+import { Plus, Users, Search, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -22,6 +22,9 @@ function ClientsPage() {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ client_name: "", company_name: "", phone: "", email: "", address: "", notes: "" });
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState<{ id: string; client_name: string; company_name: string; phone: string; email: string; address: string; notes: string } | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["clients"],
@@ -47,6 +50,37 @@ function ClientsPage() {
     toast.success("Client added");
     setOpen(false);
     setForm({ client_name: "", company_name: "", phone: "", email: "", address: "", notes: "" });
+    qc.invalidateQueries({ queryKey: ["clients"] });
+  }
+
+  function openEdit(client: any) {
+    setEditForm({
+      id: client.id,
+      client_name: client.client_name ?? "",
+      company_name: client.company_name ?? "",
+      phone: client.phone ?? "",
+      email: client.email ?? "",
+      address: client.address ?? "",
+      notes: client.notes ?? "",
+    });
+    setEditOpen(true);
+  }
+
+  async function update(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editForm) return;
+    const { error } = await supabase.from("clients").update({
+      client_name: editForm.client_name,
+      company_name: editForm.company_name,
+      phone: editForm.phone,
+      email: editForm.email,
+      address: editForm.address,
+      notes: editForm.notes,
+    }).eq("id", editForm.id);
+    if (error) return toast.error(error.message);
+    toast.success("Client updated");
+    setEditOpen(false);
+    setEditForm(null);
     qc.invalidateQueries({ queryKey: ["clients"] });
   }
 
@@ -86,17 +120,41 @@ function ClientsPage() {
       ) : filtered.length === 0 ? (
         <EmptyState icon={Users} title="No clients yet" description="Add your first client to start sending quotations and invoices." />
       ) : (
-        <div className="bg-card border rounded-2xl shadow-soft overflow-hidden divide-y">
-          {filtered.map((c) => (
-            <div key={c.id} className="flex items-center justify-between p-4 hover:bg-accent/30 transition-colors">
-              <div className="min-w-0">
-                <div className="font-medium">{c.client_name}</div>
-                <div className="text-xs text-muted-foreground truncate">{c.company_name || "—"} {c.email ? `· ${c.email}` : ""}</div>
+        <>
+          <div className="bg-card border rounded-2xl shadow-soft overflow-hidden divide-y">
+            {filtered.map((c) => (
+              <div key={c.id} className="group flex items-center justify-between p-4 hover:bg-accent/30 transition-colors cursor-pointer" onClick={() => openEdit(c)}>
+                <div className="min-w-0">
+                  <div className="font-medium">{c.client_name}</div>
+                  <div className="text-xs text-muted-foreground truncate">{c.company_name || "—"} {c.email ? `· ${c.email}` : ""}</div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="text-xs text-muted-foreground">{c.phone}</div>
+                  <Pencil className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                </div>
               </div>
-              <div className="text-xs text-muted-foreground">{c.phone}</div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+
+          <Dialog open={editOpen} onOpenChange={setEditOpen}>
+            <DialogContent>
+              <DialogHeader><DialogTitle>Edit client</DialogTitle></DialogHeader>
+              {editForm && (
+                <form onSubmit={update} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2"><Label>Client name *</Label><Input required value={editForm.client_name} onChange={e => setEditForm({...editForm, client_name: e.target.value})} /></div>
+                    <div className="space-y-2"><Label>Company</Label><Input value={editForm.company_name} onChange={e => setEditForm({...editForm, company_name: e.target.value})} /></div>
+                    <div className="space-y-2"><Label>Phone</Label><Input value={editForm.phone} onChange={e => setEditForm({...editForm, phone: e.target.value})} /></div>
+                    <div className="space-y-2"><Label>Email</Label><Input type="email" value={editForm.email} onChange={e => setEditForm({...editForm, email: e.target.value})} /></div>
+                  </div>
+                  <div className="space-y-2"><Label>Address</Label><Textarea rows={2} value={editForm.address} onChange={e => setEditForm({...editForm, address: e.target.value})} /></div>
+                  <div className="space-y-2"><Label>Notes</Label><Textarea rows={2} value={editForm.notes} onChange={e => setEditForm({...editForm, notes: e.target.value})} /></div>
+                  <DialogFooter><Button type="submit">Save changes</Button></DialogFooter>
+                </form>
+              )}
+            </DialogContent>
+          </Dialog>
+        </>
       )}
     </div>
   );
