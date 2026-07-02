@@ -64,8 +64,8 @@ function Dashboard() {
         description="Your business at a glance."
         action={
           <>
-            <Button asChild variant="outline"><Link to="/quotations"><Plus />Quotation</Link></Button>
-            <Button asChild><Link to="/invoices"><Plus />Invoice</Link></Button>
+            <Button asChild variant="outline"><Link to="/clients"><Plus />Client</Link></Button>
+            <Button asChild><Link to="/quotations"><Plus />Quotation</Link></Button>
           </>
         }
       />
