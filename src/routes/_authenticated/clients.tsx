@@ -122,15 +122,37 @@ function ClientsPage() {
       ) : (
         <div className="bg-card border rounded-2xl shadow-soft overflow-hidden divide-y">
           {filtered.map((c) => (
-            <div key={c.id} className="flex items-center justify-between p-4 hover:bg-accent/30 transition-colors">
+            <div key={c.id} className="flex items-center justify-between p-4 hover:bg-accent/30 transition-colors cursor-pointer" onClick={() => openEdit(c)}>
               <div className="min-w-0">
                 <div className="font-medium">{c.client_name}</div>
                 <div className="text-xs text-muted-foreground truncate">{c.company_name || "—"} {c.email ? `· ${c.email}` : ""}</div>
               </div>
-              <div className="text-xs text-muted-foreground">{c.phone}</div>
+              <div className="flex items-center gap-3">
+                <div className="text-xs text-muted-foreground">{c.phone}</div>
+                <Pencil className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100" />
+              </div>
             </div>
           ))}
         </div>
+
+        <Dialog open={editOpen} onOpenChange={setEditOpen}>
+          <DialogContent>
+            <DialogHeader><DialogTitle>Edit client</DialogTitle></DialogHeader>
+            {editForm && (
+              <form onSubmit={update} className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2"><Label>Client name *</Label><Input required value={editForm.client_name} onChange={e => setEditForm({...editForm, client_name: e.target.value})} /></div>
+                  <div className="space-y-2"><Label>Company</Label><Input value={editForm.company_name} onChange={e => setEditForm({...editForm, company_name: e.target.value})} /></div>
+                  <div className="space-y-2"><Label>Phone</Label><Input value={editForm.phone} onChange={e => setEditForm({...editForm, phone: e.target.value})} /></div>
+                  <div className="space-y-2"><Label>Email</Label><Input type="email" value={editForm.email} onChange={e => setEditForm({...editForm, email: e.target.value})} /></div>
+                </div>
+                <div className="space-y-2"><Label>Address</Label><Textarea rows={2} value={editForm.address} onChange={e => setEditForm({...editForm, address: e.target.value})} /></div>
+                <div className="space-y-2"><Label>Notes</Label><Textarea rows={2} value={editForm.notes} onChange={e => setEditForm({...editForm, notes: e.target.value})} /></div>
+                <DialogFooter><Button type="submit">Save changes</Button></DialogFooter>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );
