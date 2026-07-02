@@ -15,6 +15,7 @@ import {
   ArrowLeft, ArrowRight, Building2, CheckCircle2, Download,
   FileText, MessageCircle, PartyPopper, Sparkles, UserPlus, Wrench,
 } from "lucide-react";
+import bizpocketIcon from "@/assets/bizpocket-icon.png.asset.json";
 
 export const Route = createFileRoute("/onboarding")({
   ssr: false,
