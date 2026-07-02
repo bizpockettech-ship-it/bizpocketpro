@@ -22,6 +22,7 @@ import {
   ArrowDownRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import bizpocketIcon from "@/assets/bizpocket-icon.png.asset.json";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -74,9 +75,7 @@ function Nav() {
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <Link to="/" className="flex items-center gap-2">
-          <div className="grid h-8 w-8 place-items-center rounded-xl bg-primary shadow-[var(--shadow-lift)]">
-            <Wallet className="h-4 w-4 text-primary-foreground" />
-          </div>
+          <img src={bizpocketIcon.url} alt="BizPocket" className="h-9 w-9 object-contain" />
           <span className="text-lg font-semibold tracking-tight">BizPocket</span>
         </Link>
         <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">

@@ -15,6 +15,7 @@ import {
   ArrowLeft, ArrowRight, Building2, CheckCircle2, Download,
   FileText, MessageCircle, PartyPopper, Sparkles, UserPlus, Wrench,
 } from "lucide-react";
+import bizpocketIcon from "@/assets/bizpocket-icon.png.asset.json";
 
 export const Route = createFileRoute("/onboarding")({
   ssr: false,
@@ -314,7 +315,7 @@ function OnboardingPage() {
         {/* Brand */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-2">
-            <div className="size-8 rounded-xl bg-primary text-primary-foreground grid place-items-center font-bold">B</div>
+            <img src={bizpocketIcon.url} alt="BizPocket" className="size-8 object-contain" />
             <span className="font-semibold tracking-tight">BizPocket</span>
           </div>
           {step !== "welcome" && step !== "success" && (

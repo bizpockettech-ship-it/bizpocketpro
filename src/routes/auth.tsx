@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Wallet } from "lucide-react";
+import bizpocketIcon from "@/assets/bizpocket-icon.png.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
@@ -71,9 +71,7 @@ function AuthPage() {
     <div className="min-h-screen flex items-center justify-center px-4 bg-background">
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center mb-8">
-          <div className="size-12 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-lift">
-            <Wallet className="size-6" />
-          </div>
+          <img src={bizpocketIcon.url} alt="BizPocket" className="size-14 object-contain" />
           <h1 className="mt-4 text-2xl font-semibold tracking-tight">BizPocket</h1>
           <p className="text-sm text-muted-foreground mt-1">Simple business management.</p>
         </div>

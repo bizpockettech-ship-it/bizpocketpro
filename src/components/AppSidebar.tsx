@@ -11,6 +11,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import bizpocketIcon from "@/assets/bizpocket-icon.png.asset.json";
 
 const items = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
@@ -43,9 +44,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b">
         <div className="flex items-center gap-2 px-2 py-2">
-          <div className="size-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shrink-0">
-            <Wallet className="size-4" />
-          </div>
+          <img src={bizpocketIcon.url} alt="BizPocket" className="size-8 rounded-lg shrink-0 object-contain" />
           {!collapsed && (
             <div className="min-w-0">
               <div className="font-semibold text-sm truncate">BizPocket</div>
