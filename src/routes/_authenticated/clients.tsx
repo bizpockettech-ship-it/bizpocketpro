@@ -23,6 +23,9 @@ function ClientsPage() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ client_name: "", company_name: "", phone: "", email: "", address: "", notes: "" });
 
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState<{ id: string; client_name: string; company_name: string; phone: string; email: string; address: string; notes: string } | null>(null);
+
   const { data, isLoading } = useQuery({
     queryKey: ["clients"],
     queryFn: async () => {
@@ -47,6 +50,37 @@ function ClientsPage() {
     toast.success("Client added");
     setOpen(false);
     setForm({ client_name: "", company_name: "", phone: "", email: "", address: "", notes: "" });
+    qc.invalidateQueries({ queryKey: ["clients"] });
+  }
+
+  function openEdit(client: any) {
+    setEditForm({
+      id: client.id,
+      client_name: client.client_name ?? "",
+      company_name: client.company_name ?? "",
+      phone: client.phone ?? "",
+      email: client.email ?? "",
+      address: client.address ?? "",
+      notes: client.notes ?? "",
+    });
+    setEditOpen(true);
+  }
+
+  async function update(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editForm) return;
+    const { error } = await supabase.from("clients").update({
+      client_name: editForm.client_name,
+      company_name: editForm.company_name,
+      phone: editForm.phone,
+      email: editForm.email,
+      address: editForm.address,
+      notes: editForm.notes,
+    }).eq("id", editForm.id);
+    if (error) return toast.error(error.message);
+    toast.success("Client updated");
+    setEditOpen(false);
+    setEditForm(null);
     qc.invalidateQueries({ queryKey: ["clients"] });
   }
 
