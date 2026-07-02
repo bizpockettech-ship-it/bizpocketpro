@@ -314,7 +314,7 @@ function OnboardingPage() {
         {/* Brand */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-2">
-            <div className="size-8 rounded-xl bg-primary text-primary-foreground grid place-items-center font-bold">B</div>
+            <img src={bizpocketIcon.url} alt="BizPocket" className="size-8 object-contain" />
             <span className="font-semibold tracking-tight">BizPocket</span>
           </div>
           {step !== "welcome" && step !== "success" && (
