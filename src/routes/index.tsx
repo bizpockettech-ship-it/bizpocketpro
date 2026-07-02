@@ -22,6 +22,7 @@ import {
   ArrowDownRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import bizpocketIcon from "@/assets/bizpocket-icon.png.asset.json";
 
 export const Route = createFileRoute("/")({
   ssr: false,
