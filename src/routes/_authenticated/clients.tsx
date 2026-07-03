@@ -86,6 +86,17 @@ function ClientsPage() {
     qc.invalidateQueries({ queryKey: ["clients"] });
   }
 
+  async function doDelete() {
+    if (!editForm) return;
+    const { error } = await supabase.from("clients").delete().eq("id", editForm.id);
+    if (error) return toast.error(error.message);
+    toast.success("Client deleted");
+    setDeleteOpen(false);
+    setEditOpen(false);
+    setEditForm(null);
+    qc.invalidateQueries({ queryKey: ["clients"] });
+  }
+
   return (
     <div>
       <PageHeader
