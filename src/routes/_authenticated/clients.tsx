@@ -162,11 +162,31 @@ function ClientsPage() {
                   </div>
                   <div className="space-y-2"><Label>Address</Label><Textarea rows={2} value={editForm.address} onChange={e => setEditForm({...editForm, address: e.target.value})} /></div>
                   <div className="space-y-2"><Label>Notes</Label><Textarea rows={2} value={editForm.notes} onChange={e => setEditForm({...editForm, notes: e.target.value})} /></div>
-                  <DialogFooter><Button type="submit">Save changes</Button></DialogFooter>
+                  <DialogFooter>
+                    <Button variant="outline" type="button" onClick={() => setDeleteOpen(true)} className="text-destructive border-destructive/30 hover:bg-destructive/10 mr-auto">
+                      <Trash2 /> Delete
+                    </Button>
+                    <Button type="submit">Save changes</Button>
+                  </DialogFooter>
                 </form>
               )}
             </DialogContent>
           </Dialog>
+
+          <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete client?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will permanently remove <strong>{editForm?.client_name}</strong> and cannot be undone. Quotations, invoices, and receipts linked to this client will remain.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setDeleteOpen(false)}>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={doDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </>
       )}
     </div>
