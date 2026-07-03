@@ -66,7 +66,7 @@ export function AppSidebar() {
               {items.map((item) => (
                 <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton asChild isActive={pathname === item.url} tooltip={item.title}>
-                    <Link to={item.url}>
+                    <Link to={item.url} onClick={closeSidebar}>
                       <item.icon />
                       <span>{item.title}</span>
                     </Link>
