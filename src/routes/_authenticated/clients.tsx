@@ -26,6 +26,7 @@ function ClientsPage() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState<{ id: string; client_name: string; company_name: string; phone: string; email: string; address: string; notes: string } | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ["clients"],
