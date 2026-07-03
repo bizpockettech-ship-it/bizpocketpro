@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Users, Search, Pencil } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Plus, Users, Search, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -25,6 +26,7 @@ function ClientsPage() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState<{ id: string; client_name: string; company_name: string; phone: string; email: string; address: string; notes: string } | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ["clients"],
@@ -79,6 +81,17 @@ function ClientsPage() {
     }).eq("id", editForm.id);
     if (error) return toast.error(error.message);
     toast.success("Client updated");
+    setEditOpen(false);
+    setEditForm(null);
+    qc.invalidateQueries({ queryKey: ["clients"] });
+  }
+
+  async function doDelete() {
+    if (!editForm) return;
+    const { error } = await supabase.from("clients").delete().eq("id", editForm.id);
+    if (error) return toast.error(error.message);
+    toast.success("Client deleted");
+    setDeleteOpen(false);
     setEditOpen(false);
     setEditForm(null);
     qc.invalidateQueries({ queryKey: ["clients"] });
@@ -149,11 +162,31 @@ function ClientsPage() {
                   </div>
                   <div className="space-y-2"><Label>Address</Label><Textarea rows={2} value={editForm.address} onChange={e => setEditForm({...editForm, address: e.target.value})} /></div>
                   <div className="space-y-2"><Label>Notes</Label><Textarea rows={2} value={editForm.notes} onChange={e => setEditForm({...editForm, notes: e.target.value})} /></div>
-                  <DialogFooter><Button type="submit">Save changes</Button></DialogFooter>
+                  <DialogFooter>
+                    <Button variant="outline" type="button" onClick={() => setDeleteOpen(true)} className="text-destructive border-destructive/30 hover:bg-destructive/10 mr-auto">
+                      <Trash2 /> Delete
+                    </Button>
+                    <Button type="submit">Save changes</Button>
+                  </DialogFooter>
                 </form>
               )}
             </DialogContent>
           </Dialog>
+
+          <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete client?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will permanently remove <strong>{editForm?.client_name}</strong> and cannot be undone. Quotations, invoices, and receipts linked to this client will remain.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setDeleteOpen(false)}>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={doDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </>
       )}
     </div>
