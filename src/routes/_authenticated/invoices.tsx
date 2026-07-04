@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Receipt, Plus, DollarSign, Download, MessageCircle } from "lucide-react";
+import { Receipt, Plus, DollarSign, Download, MessageCircle, Search } from "lucide-react";
 import { toast } from "sonner";
 import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
