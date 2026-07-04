@@ -412,6 +412,7 @@ export type Database = {
           category: string | null
           created_at: string
           default_tax: number
+          deleted_at: string | null
           description: string | null
           id: string
           name: string
@@ -424,6 +425,7 @@ export type Database = {
           category?: string | null
           created_at?: string
           default_tax?: number
+          deleted_at?: string | null
           description?: string | null
           id?: string
           name: string
@@ -436,6 +438,7 @@ export type Database = {
           category?: string | null
           created_at?: string
           default_tax?: number
+          deleted_at?: string | null
           description?: string | null
           id?: string
           name?: string
