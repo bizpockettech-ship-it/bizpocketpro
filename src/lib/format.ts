@@ -1,6 +1,8 @@
-export function formatMoney(amount: number | string | null | undefined, currency: string = "MYR"): string {
+import { getCurrency } from "./currency";
+
+export function formatMoney(amount: number | string | null | undefined, currency?: string): string {
   const n = typeof amount === "string" ? Number(amount) : (amount ?? 0);
-  const cur = (currency || "MYR").toUpperCase();
+  const cur = (currency || getCurrency() || "MYR").toUpperCase();
   try {
     return new Intl.NumberFormat("en-MY", {
       style: "currency",
@@ -12,7 +14,7 @@ export function formatMoney(amount: number | string | null | undefined, currency
   }
 }
 
-export function formatMYR(amount: number | string | null | undefined, currency: string = "MYR"): string {
+export function formatMYR(amount: number | string | null | undefined, currency?: string): string {
   return formatMoney(amount, currency);
 }
 
