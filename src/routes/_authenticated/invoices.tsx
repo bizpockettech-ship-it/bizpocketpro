@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Receipt, Plus, DollarSign, Download, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
@@ -30,6 +31,7 @@ const statusColors: Record<string, string> = {
 function InvoicesPage() {
   const qc = useQueryClient();
   const [paying, setPaying] = useState<any>(null);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const { data, isLoading } = useQuery({
     queryKey: ["invoices"],
@@ -42,6 +44,8 @@ function InvoicesPage() {
     },
   });
 
+  const filtered = (data ?? []).filter((inv: any) => statusFilter === "all" || inv.status === statusFilter);
+
   return (
     <div>
       <PageHeader
@@ -50,13 +54,33 @@ function InvoicesPage() {
         action={<Button asChild variant="outline"><a href="/quotations"><Plus />From Quotation</a></Button>}
       />
 
+      {!isLoading && data && data.length > 0 && (
+        <div className="flex items-center gap-2 mb-3">
+          <Label className="text-xs text-muted-foreground">Filter</Label>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-[160px] h-9"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Show All</SelectItem>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="unpaid">Unpaid</SelectItem>
+              <SelectItem value="partial">Partial</SelectItem>
+              <SelectItem value="paid">Paid</SelectItem>
+              <SelectItem value="overdue">Overdue</SelectItem>
+            </SelectContent>
+          </Select>
+          <span className="text-xs text-muted-foreground ml-auto">{filtered.length} of {data.length}</span>
+        </div>
+      )}
+
       {isLoading ? (
         <div className="space-y-2">{[...Array(4)].map((_,i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
       ) : !data || data.length === 0 ? (
         <EmptyState icon={Receipt} title="No invoices yet" description="Create a quotation and convert it to an invoice." />
+      ) : filtered.length === 0 ? (
+        <EmptyState icon={Receipt} title="No matching invoices" description="Try a different filter." />
       ) : (
         <div className="bg-card border rounded-2xl shadow-soft overflow-hidden divide-y">
-          {data.map((inv: any) => {
+          {filtered.map((inv: any) => {
             const outstanding = Math.max(0, Number(inv.total) - Number(inv.amount_paid));
             return (
               <div key={inv.id} className="flex items-center justify-between p-4 hover:bg-accent/30">
