@@ -436,9 +436,24 @@ function OnboardingPage() {
                       <Select value={business.country} onValueChange={(v) => setBusiness({ ...business, country: v })}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Malaysia">Malaysia</SelectItem>
-                          <SelectItem value="Singapore">Singapore</SelectItem>
-                          <SelectItem value="Indonesia">Indonesia</SelectItem>
+                          <SelectItem value="Malaysia">Malaysia (RM)</SelectItem>
+                          <SelectItem value="United States">United States ($)</SelectItem>
+                          <SelectItem value="Singapore">Singapore (S$)</SelectItem>
+                          <SelectItem value="United Kingdom">United Kingdom (£)</SelectItem>
+                          <SelectItem value="Australia">Australia (A$)</SelectItem>
+                          <SelectItem value="Indonesia">Indonesia (Rp)</SelectItem>
+                          <SelectItem value="Thailand">Thailand (฿)</SelectItem>
+                          <SelectItem value="Philippines">Philippines (₱)</SelectItem>
+                          <SelectItem value="India">India (₹)</SelectItem>
+                          <SelectItem value="Japan">Japan (¥)</SelectItem>
+                          <SelectItem value="China">China (¥)</SelectItem>
+                          <SelectItem value="Hong Kong">Hong Kong (HK$)</SelectItem>
+                          <SelectItem value="Canada">Canada (C$)</SelectItem>
+                          <SelectItem value="United Arab Emirates">United Arab Emirates (د.إ)</SelectItem>
+                          <SelectItem value="Germany">Germany (€)</SelectItem>
+                          <SelectItem value="France">France (€)</SelectItem>
+                          <SelectItem value="Netherlands">Netherlands (€)</SelectItem>
+                          <SelectItem value="Ireland">Ireland (€)</SelectItem>
                           <SelectItem value="Other">Other</SelectItem>
                         </SelectContent>
                       </Select>
