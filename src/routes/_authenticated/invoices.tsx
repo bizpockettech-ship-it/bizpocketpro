@@ -64,7 +64,16 @@ function InvoicesPage() {
 
       {!isLoading && data && data.length > 0 && (
         <div className="flex items-center gap-2 mb-3">
-          <Label className="text-xs text-muted-foreground">Filter</Label>
+          <div className="relative">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+            <Input
+              placeholder="Search by number or client..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-8 h-9 w-[220px]"
+            />
+          </div>
+          <Label className="text-xs text-muted-foreground ml-2">Filter</Label>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[160px] h-9"><SelectValue /></SelectTrigger>
             <SelectContent>
