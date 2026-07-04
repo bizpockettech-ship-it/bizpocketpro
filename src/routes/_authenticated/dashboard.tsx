@@ -3,9 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Plus, TrendingUp, AlertCircle, Wallet, Receipt, Users, FileText, CheckCircle2, Circle, Sparkles } from "lucide-react";
+import { Plus, TrendingUp, AlertCircle, Wallet, Receipt, FileText, CheckCircle2, Circle, Sparkles } from "lucide-react";
 import { formatMYR, formatDate } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
+import { BusinessHealthScore } from "@/components/BusinessHealthScore";
+
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
@@ -36,9 +38,12 @@ async function loadStats() {
   const outstanding = invs.reduce((s,i) => s + Math.max(0, Number(i.total ?? 0) - Number(i.amount_paid ?? 0)), 0);
   const monthExp = exps.filter(e => e.expense_date >= monthStartStr).reduce((s,e) => s + Number(e.amount ?? 0), 0);
   const profit = monthRev - monthExp;
+  const totalRev = rcps.reduce((s,r) => s + Number(r.amount ?? 0), 0);
+  const totalExp = exps.reduce((s,e) => s + Number(e.amount ?? 0), 0);
 
   return {
     todayRev, monthRev, outstanding, monthExp, profit,
+    totalRev, totalExp,
     clientCount: clients.count ?? 0,
     recentInvoices: recentInvoices.data ?? [],
     recentQuotations: recentQuotations.data ?? [],
@@ -54,8 +59,8 @@ function Dashboard() {
     { label: "Outstanding", value: data?.outstanding, icon: AlertCircle, accent: "text-warning" },
     { label: "Monthly Expenses", value: data?.monthExp, icon: Wallet, accent: "text-destructive" },
     { label: "Profit (Month)", value: data?.profit, icon: TrendingUp, accent: (data?.profit ?? 0) >= 0 ? "text-success" : "text-destructive" },
-    { label: "Total Clients", value: data?.clientCount, icon: Users, accent: "text-foreground", raw: true },
   ];
+
 
   return (
     <div>
@@ -72,7 +77,13 @@ function Dashboard() {
 
       <OnboardingChecklist />
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <BusinessHealthScore
+        revenue={data?.totalRev ?? 0}
+        expenses={data?.totalExp ?? 0}
+        loading={isLoading}
+      />
+
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
 
         {stats.map((s) => (
           <div key={s.label} className="bg-card border rounded-2xl p-5 shadow-soft">
@@ -81,11 +92,12 @@ function Dashboard() {
               <s.icon className={`size-4 ${s.accent}`} />
             </div>
             <div className="mt-3 text-2xl font-semibold tracking-tight">
-              {isLoading ? <Skeleton className="h-8 w-24" /> : (s.raw ? s.value ?? 0 : formatMYR(s.value))}
+              {isLoading ? <Skeleton className="h-8 w-24" /> : formatMYR(s.value)}
             </div>
           </div>
         ))}
       </div>
+
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
         <RecentList
