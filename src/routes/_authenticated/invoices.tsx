@@ -32,6 +32,7 @@ function InvoicesPage() {
   const qc = useQueryClient();
   const [paying, setPaying] = useState<any>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const { data, isLoading } = useQuery({
     queryKey: ["invoices"],
@@ -44,7 +45,14 @@ function InvoicesPage() {
     },
   });
 
-  const filtered = (data ?? []).filter((inv: any) => statusFilter === "all" || inv.status === statusFilter);
+  const query = searchQuery.trim().toLowerCase();
+  const filtered = (data ?? []).filter((inv: any) => {
+    const matchesStatus = statusFilter === "all" || inv.status === statusFilter;
+    const matchesSearch = !query ||
+      inv.number?.toLowerCase().includes(query) ||
+      inv.clients?.client_name?.toLowerCase().includes(query);
+    return matchesStatus && matchesSearch;
+  });
 
   return (
     <div>

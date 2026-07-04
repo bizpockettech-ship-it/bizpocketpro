@@ -35,6 +35,7 @@ function QuotationsPage() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const { data: quotations, isLoading } = useQuery({
     queryKey: ["quotations"],
@@ -47,7 +48,14 @@ function QuotationsPage() {
     },
   });
 
-  const filtered = (quotations ?? []).filter((q: any) => statusFilter === "all" || q.status === statusFilter);
+  const query = searchQuery.trim().toLowerCase();
+  const filtered = (quotations ?? []).filter((q: any) => {
+    const matchesStatus = statusFilter === "all" || q.status === statusFilter;
+    const matchesSearch = !query ||
+      q.number?.toLowerCase().includes(query) ||
+      q.clients?.client_name?.toLowerCase().includes(query);
+    return matchesStatus && matchesSearch;
+  });
 
   return (
     <div>
