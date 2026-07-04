@@ -80,7 +80,7 @@ function InvoicesPage() {
         <EmptyState icon={Receipt} title="No matching invoices" description="Try a different filter." />
       ) : (
         <div className="bg-card border rounded-2xl shadow-soft overflow-hidden divide-y">
-          {data.map((inv: any) => {
+          {filtered.map((inv: any) => {
             const outstanding = Math.max(0, Number(inv.total) - Number(inv.amount_paid));
             return (
               <div key={inv.id} className="flex items-center justify-between p-4 hover:bg-accent/30">
