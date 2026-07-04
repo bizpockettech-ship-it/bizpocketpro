@@ -8,7 +8,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+
+const CURRENCIES = [
+  { code: "MYR", label: "Malaysian Ringgit (RM)" },
+  { code: "USD", label: "US Dollar ($)" },
+  { code: "SGD", label: "Singapore Dollar (S$)" },
+  { code: "EUR", label: "Euro (€)" },
+  { code: "GBP", label: "British Pound (£)" },
+  { code: "AUD", label: "Australian Dollar (A$)" },
+  { code: "IDR", label: "Indonesian Rupiah (Rp)" },
+  { code: "THB", label: "Thai Baht (฿)" },
+  { code: "PHP", label: "Philippine Peso (₱)" },
+  { code: "INR", label: "Indian Rupee (₹)" },
+  { code: "JPY", label: "Japanese Yen (¥)" },
+  { code: "CNY", label: "Chinese Yuan (¥)" },
+  { code: "HKD", label: "Hong Kong Dollar (HK$)" },
+  { code: "CAD", label: "Canadian Dollar (C$)" },
+  { code: "AED", label: "UAE Dirham (د.إ)" },
+];
 
 export const Route = createFileRoute("/_authenticated/settings")({
   component: SettingsPage,
