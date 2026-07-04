@@ -8,7 +8,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+
+const CURRENCIES = [
+  { code: "MYR", label: "Malaysian Ringgit (RM)" },
+  { code: "USD", label: "US Dollar ($)" },
+  { code: "SGD", label: "Singapore Dollar (S$)" },
+  { code: "EUR", label: "Euro (€)" },
+  { code: "GBP", label: "British Pound (£)" },
+  { code: "AUD", label: "Australian Dollar (A$)" },
+  { code: "IDR", label: "Indonesian Rupiah (Rp)" },
+  { code: "THB", label: "Thai Baht (฿)" },
+  { code: "PHP", label: "Philippine Peso (₱)" },
+  { code: "INR", label: "Indian Rupee (₹)" },
+  { code: "JPY", label: "Japanese Yen (¥)" },
+  { code: "CNY", label: "Chinese Yuan (¥)" },
+  { code: "HKD", label: "Hong Kong Dollar (HK$)" },
+  { code: "CAD", label: "Canadian Dollar (C$)" },
+  { code: "AED", label: "UAE Dirham (د.إ)" },
+];
 
 export const Route = createFileRoute("/_authenticated/settings")({
   component: SettingsPage,
@@ -51,7 +70,7 @@ function SettingsPage() {
       tax_number: form.tax_number, bank_name: form.bank_name, bank_account_name: form.bank_account_name,
       bank_account_number: form.bank_account_number, invoice_prefix: form.invoice_prefix,
       quotation_prefix: form.quotation_prefix, receipt_prefix: form.receipt_prefix,
-      logo_url: form.logo_url,
+      logo_url: form.logo_url, currency: form.currency || "MYR",
     }).eq("id", form.id);
     if (error) return toast.error(error.message);
     toast.success("Settings saved");
@@ -144,6 +163,21 @@ function SettingsPage() {
             <Field label="Invoice prefix"><Input value={form.invoice_prefix ?? ""} onChange={e => setForm({...form, invoice_prefix: e.target.value})} /></Field>
             <Field label="Receipt prefix"><Input value={form.receipt_prefix ?? ""} onChange={e => setForm({...form, receipt_prefix: e.target.value})} /></Field>
           </Section>
+
+          <Section title="Currency">
+            <Field label="Default currency" full>
+              <Select value={form.currency ?? "MYR"} onValueChange={(v) => setForm({ ...form, currency: v })}>
+                <SelectTrigger><SelectValue placeholder="Select currency" /></SelectTrigger>
+                <SelectContent>
+                  {CURRENCIES.map(c => (
+                    <SelectItem key={c.code} value={c.code}>{c.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">Used on quotations, invoices, and receipts. Default is MYR (RM).</p>
+            </Field>
+          </Section>
+
 
           <div className="pt-2"><Button type="submit">Save changes</Button></div>
         </form>
