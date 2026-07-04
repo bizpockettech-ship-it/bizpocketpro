@@ -38,9 +38,12 @@ async function loadStats() {
   const outstanding = invs.reduce((s,i) => s + Math.max(0, Number(i.total ?? 0) - Number(i.amount_paid ?? 0)), 0);
   const monthExp = exps.filter(e => e.expense_date >= monthStartStr).reduce((s,e) => s + Number(e.amount ?? 0), 0);
   const profit = monthRev - monthExp;
+  const totalRev = rcps.reduce((s,r) => s + Number(r.amount ?? 0), 0);
+  const totalExp = exps.reduce((s,e) => s + Number(e.amount ?? 0), 0);
 
   return {
     todayRev, monthRev, outstanding, monthExp, profit,
+    totalRev, totalExp,
     clientCount: clients.count ?? 0,
     recentInvoices: recentInvoices.data ?? [],
     recentQuotations: recentQuotations.data ?? [],
@@ -56,8 +59,8 @@ function Dashboard() {
     { label: "Outstanding", value: data?.outstanding, icon: AlertCircle, accent: "text-warning" },
     { label: "Monthly Expenses", value: data?.monthExp, icon: Wallet, accent: "text-destructive" },
     { label: "Profit (Month)", value: data?.profit, icon: TrendingUp, accent: (data?.profit ?? 0) >= 0 ? "text-success" : "text-destructive" },
-    { label: "Total Clients", value: data?.clientCount, icon: Users, accent: "text-foreground", raw: true },
   ];
+
 
   return (
     <div>
