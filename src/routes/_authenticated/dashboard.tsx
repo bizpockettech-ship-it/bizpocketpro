@@ -50,6 +50,7 @@ async function loadStats() {
   return {
     todayRev, monthRev, outstanding, monthExp, profit,
     totalRev, totalExp,
+    prevRev, prevExp,
     clientCount: clients.count ?? 0,
     recentInvoices: recentInvoices.data ?? [],
     recentQuotations: recentQuotations.data ?? [],
