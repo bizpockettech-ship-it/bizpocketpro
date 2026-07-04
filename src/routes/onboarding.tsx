@@ -414,10 +414,21 @@ function OnboardingPage() {
                       <Select value={business.currency} onValueChange={(v) => setBusiness({ ...business, currency: v })}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="MYR">Malaysian Ringgit (MYR)</SelectItem>
-                          <SelectItem value="SGD">Singapore Dollar (SGD)</SelectItem>
-                          <SelectItem value="USD">US Dollar (USD)</SelectItem>
-                          <SelectItem value="EUR">Euro (EUR)</SelectItem>
+                          <SelectItem value="MYR">Malaysian Ringgit (RM) — Default</SelectItem>
+                          <SelectItem value="USD">US Dollar ($)</SelectItem>
+                          <SelectItem value="SGD">Singapore Dollar (S$)</SelectItem>
+                          <SelectItem value="EUR">Euro (€)</SelectItem>
+                          <SelectItem value="GBP">British Pound (£)</SelectItem>
+                          <SelectItem value="AUD">Australian Dollar (A$)</SelectItem>
+                          <SelectItem value="IDR">Indonesian Rupiah (Rp)</SelectItem>
+                          <SelectItem value="THB">Thai Baht (฿)</SelectItem>
+                          <SelectItem value="PHP">Philippine Peso (₱)</SelectItem>
+                          <SelectItem value="INR">Indian Rupee (₹)</SelectItem>
+                          <SelectItem value="JPY">Japanese Yen (¥)</SelectItem>
+                          <SelectItem value="CNY">Chinese Yuan (¥)</SelectItem>
+                          <SelectItem value="HKD">Hong Kong Dollar (HK$)</SelectItem>
+                          <SelectItem value="CAD">Canadian Dollar (C$)</SelectItem>
+                          <SelectItem value="AED">UAE Dirham (د.إ)</SelectItem>
                         </SelectContent>
                       </Select>
                     </Field>
