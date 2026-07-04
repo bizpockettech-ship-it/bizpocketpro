@@ -74,6 +74,7 @@ function SettingsPage() {
       logo_url: form.logo_url, currency: form.currency || "MYR",
     }).eq("id", form.id);
     if (error) return toast.error(error.message);
+    setCurrency(form.currency || "MYR");
     toast.success("Settings saved");
     qc.invalidateQueries({ queryKey: ["business_profile"] });
   }
