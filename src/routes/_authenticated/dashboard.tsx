@@ -152,7 +152,7 @@ function OnboardingChecklist() {
       const [bp, c, s, q, inv, exp] = await Promise.all([
         supabase.from("business_profiles").select("business_name").eq("user_id", u.user.id).maybeSingle(),
         supabase.from("clients").select("id", { count: "exact", head: true }),
-        supabase.from("services").select("id", { count: "exact", head: true }),
+        supabase.from("services").select("id", { count: "exact", head: true }).is("deleted_at", null),
         supabase.from("quotations").select("id", { count: "exact", head: true }),
         supabase.from("invoices").select("id", { count: "exact", head: true }),
         supabase.from("expenses").select("id", { count: "exact", head: true }),
