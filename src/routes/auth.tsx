@@ -70,11 +70,11 @@ function AuthPage() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 bg-background">
       <div className="w-full max-w-md">
-        <div className="flex flex-col items-center mb-8">
+        <Link to="/" className="flex flex-col items-center mb-8">
           <img src={bizpocketIcon.url} alt="BizPocket" className="size-14 object-contain" />
           <h1 className="mt-4 text-2xl font-semibold tracking-tight">BizPocket</h1>
           <p className="text-sm text-muted-foreground mt-1">Your business. In your pocket.</p>
-        </div>
+        </Link>
         <div className="bg-card rounded-2xl border shadow-card p-6">
           <Tabs defaultValue="signin">
             <TabsList className="grid grid-cols-2 mb-6">

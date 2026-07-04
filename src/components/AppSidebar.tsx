@@ -48,7 +48,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b">
-        <div className="flex items-center gap-2 px-2 py-2">
+        <Link to="/" className="flex items-center gap-2 px-2 py-2">
           <img src={bizpocketIcon.url} alt="BizPocket" className="size-8 rounded-lg shrink-0 object-contain" />
           {!collapsed && (
             <div className="min-w-0">
@@ -56,7 +56,7 @@ export function AppSidebar() {
               <div className="text-[11px] text-muted-foreground">Business OS</div>
             </div>
           )}
-        </div>
+        </Link>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
