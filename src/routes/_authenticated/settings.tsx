@@ -70,7 +70,7 @@ function SettingsPage() {
       tax_number: form.tax_number, bank_name: form.bank_name, bank_account_name: form.bank_account_name,
       bank_account_number: form.bank_account_number, invoice_prefix: form.invoice_prefix,
       quotation_prefix: form.quotation_prefix, receipt_prefix: form.receipt_prefix,
-      logo_url: form.logo_url,
+      logo_url: form.logo_url, currency: form.currency || "MYR",
     }).eq("id", form.id);
     if (error) return toast.error(error.message);
     toast.success("Settings saved");
