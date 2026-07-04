@@ -46,7 +46,7 @@ function ServicesPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["services"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("services").select("*").order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("services").select("*").is("deleted_at", null).order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
@@ -105,11 +105,22 @@ function ServicesPage() {
 
   async function doDelete() {
     if (!editForm) return;
-    const { error } = await supabase.from("services").delete().eq("id", editForm.id);
+    const deletedAt = new Date().toISOString();
+    const { error } = await supabase.from("services").update({ deleted_at: deletedAt }).eq("id", editForm.id);
     if (error) return toast.error(error.message);
-    toast.success("Service deleted");
+    toast.success("Service deleted", {
+      action: { label: "Undo", onClick: () => undoDelete(editForm.id) },
+      duration: 5000,
+    });
     setDeleteOpen(false);
     setEditOpen(false);
+    qc.invalidateQueries({ queryKey: ["services"] });
+  }
+
+  async function undoDelete(id: string) {
+    const { error } = await supabase.from("services").update({ deleted_at: null }).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Service restored");
     qc.invalidateQueries({ queryKey: ["services"] });
   }
 

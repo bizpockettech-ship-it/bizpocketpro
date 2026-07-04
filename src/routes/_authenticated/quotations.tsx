@@ -148,7 +148,7 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
   });
   const { data: services } = useQuery({
     queryKey: ["services", "select"],
-    queryFn: async () => (await supabase.from("services").select("*").eq("active", true)).data ?? [],
+    queryFn: async () => (await supabase.from("services").select("*").eq("active", true).is("deleted_at", null)).data ?? [],
   });
 
   const totals = useMemo(() => {
