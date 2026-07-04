@@ -192,7 +192,7 @@ const Sidebar = React.forwardRef<
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"
-            className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+            className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-[state=closed]:duration-200 motion-reduce:transition-none motion-reduce:animate-none motion-reduce:data-[state=closed]:duration-0 motion-reduce:data-[state=open]:duration-0"
             style={
               {
                 "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
