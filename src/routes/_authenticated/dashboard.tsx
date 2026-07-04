@@ -77,7 +77,13 @@ function Dashboard() {
 
       <OnboardingChecklist />
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <BusinessHealthScore
+        revenue={data?.totalRev ?? 0}
+        expenses={data?.totalExp ?? 0}
+        loading={isLoading}
+      />
+
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
 
         {stats.map((s) => (
           <div key={s.label} className="bg-card border rounded-2xl p-5 shadow-soft">
@@ -86,11 +92,12 @@ function Dashboard() {
               <s.icon className={`size-4 ${s.accent}`} />
             </div>
             <div className="mt-3 text-2xl font-semibold tracking-tight">
-              {isLoading ? <Skeleton className="h-8 w-24" /> : (s.raw ? s.value ?? 0 : formatMYR(s.value))}
+              {isLoading ? <Skeleton className="h-8 w-24" /> : formatMYR(s.value)}
             </div>
           </div>
         ))}
       </div>
+
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
         <RecentList
