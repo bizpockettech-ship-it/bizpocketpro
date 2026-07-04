@@ -34,6 +34,7 @@ const statusColors: Record<string, string> = {
 function QuotationsPage() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const { data: quotations, isLoading } = useQuery({
     queryKey: ["quotations"],
@@ -45,6 +46,8 @@ function QuotationsPage() {
       return data;
     },
   });
+
+  const filtered = (quotations ?? []).filter((q: any) => statusFilter === "all" || q.status === statusFilter);
 
   return (
     <div>
@@ -59,13 +62,33 @@ function QuotationsPage() {
         }
       />
 
+      {!isLoading && quotations && quotations.length > 0 && (
+        <div className="flex items-center gap-2 mb-3">
+          <Label className="text-xs text-muted-foreground">Filter</Label>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-[160px] h-9"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Show All</SelectItem>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="sent">Sent</SelectItem>
+              <SelectItem value="accepted">Accepted</SelectItem>
+              <SelectItem value="rejected">Rejected</SelectItem>
+              <SelectItem value="expired">Expired</SelectItem>
+            </SelectContent>
+          </Select>
+          <span className="text-xs text-muted-foreground ml-auto">{filtered.length} of {quotations.length}</span>
+        </div>
+      )}
+
       {isLoading ? (
         <div className="space-y-2">{[...Array(4)].map((_,i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
       ) : !quotations || quotations.length === 0 ? (
         <EmptyState icon={FileText} title="No quotations yet" description="Create your first quotation and convert it into an invoice with one click." />
+      ) : filtered.length === 0 ? (
+        <EmptyState icon={FileText} title="No matching quotations" description="Try a different filter." />
       ) : (
         <div className="bg-card border rounded-2xl shadow-soft overflow-hidden divide-y">
-          {quotations.map((q: any) => (
+          {filtered.map((q: any) => (
             <div key={q.id} className="flex items-center justify-between p-4 hover:bg-accent/30">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
