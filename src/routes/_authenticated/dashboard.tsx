@@ -16,6 +16,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 async function loadStats() {
   const today = new Date(); today.setHours(0,0,0,0);
   const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  const prevMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
   const [invoices, receipts, expenses, clients, recentInvoices, recentQuotations] = await Promise.all([
     supabase.from("invoices").select("total, amount_paid, status, issue_date, due_date"),
     supabase.from("receipts").select("amount, payment_date"),
@@ -31,6 +32,7 @@ async function loadStats() {
 
   const todayStr = today.toISOString().slice(0,10);
   const monthStartStr = monthStart.toISOString().slice(0,10);
+  const prevMonthStartStr = prevMonthStart.toISOString().slice(0,10);
 
   // Revenue = actual payments received (from receipts), by payment date
   const todayRev = rcps.filter(r => r.payment_date === todayStr).reduce((s,r) => s + Number(r.amount ?? 0), 0);
@@ -40,10 +42,15 @@ async function loadStats() {
   const profit = monthRev - monthExp;
   const totalRev = rcps.reduce((s,r) => s + Number(r.amount ?? 0), 0);
   const totalExp = exps.reduce((s,e) => s + Number(e.amount ?? 0), 0);
+  // Previous month cumulative (everything up to end of previous month) for trend comparison
+  const prevRev = rcps.filter(r => r.payment_date && r.payment_date < monthStartStr).reduce((s,r) => s + Number(r.amount ?? 0), 0);
+  const prevExp = exps.filter(e => e.expense_date && e.expense_date < monthStartStr).reduce((s,e) => s + Number(e.amount ?? 0), 0);
+  void prevMonthStartStr;
 
   return {
     todayRev, monthRev, outstanding, monthExp, profit,
     totalRev, totalExp,
+    prevRev, prevExp,
     clientCount: clients.count ?? 0,
     recentInvoices: recentInvoices.data ?? [],
     recentQuotations: recentQuotations.data ?? [],
@@ -80,6 +87,8 @@ function Dashboard() {
       <BusinessHealthScore
         revenue={data?.totalRev ?? 0}
         expenses={data?.totalExp ?? 0}
+        prevRevenue={data?.prevRev ?? 0}
+        prevExpenses={data?.prevExp ?? 0}
         loading={isLoading}
       />
 
