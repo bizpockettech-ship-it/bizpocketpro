@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { setCurrency } from "@/lib/currency";
 
 const CURRENCIES = [
   { code: "MYR", label: "Malaysian Ringgit (RM)" },
