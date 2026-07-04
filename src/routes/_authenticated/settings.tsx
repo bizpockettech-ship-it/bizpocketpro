@@ -164,6 +164,21 @@ function SettingsPage() {
             <Field label="Receipt prefix"><Input value={form.receipt_prefix ?? ""} onChange={e => setForm({...form, receipt_prefix: e.target.value})} /></Field>
           </Section>
 
+          <Section title="Currency">
+            <Field label="Default currency" full>
+              <Select value={form.currency ?? "MYR"} onValueChange={(v) => setForm({ ...form, currency: v })}>
+                <SelectTrigger><SelectValue placeholder="Select currency" /></SelectTrigger>
+                <SelectContent>
+                  {CURRENCIES.map(c => (
+                    <SelectItem key={c.code} value={c.code}>{c.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">Used on quotations, invoices, and receipts. Default is MYR (RM).</p>
+            </Field>
+          </Section>
+
+
           <div className="pt-2"><Button type="submit">Save changes</Button></div>
         </form>
       )}
