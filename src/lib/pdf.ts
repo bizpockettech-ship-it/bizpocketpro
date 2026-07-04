@@ -1,6 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { formatMYR, formatDate } from "./format";
+import { formatMoney, formatDate } from "./format";
 
 type Business = any;
 type Client = any;
@@ -35,6 +35,7 @@ export async function generateDocumentPdf(opts: DocOptions) {
   const W = doc.internal.pageSize.getWidth();
   const M = 40;
   const b = opts.business ?? {};
+  const cur: string = b.currency || "MYR";
   const c = opts.client ?? {};
 
   // Header band
@@ -125,9 +126,9 @@ export async function generateDocumentPdf(opts: DocOptions) {
           String(i + 1),
           it.description ? `${it.name}\n${it.description}` : it.name,
           String(it.qty),
-          formatMYR(it.unit_price),
+          formatMoney(it.unit_price, cur),
           `${it.tax || 0}%`,
-          formatMYR(amt),
+          formatMoney(amt, cur),
         ];
       }),
       styles: { fontSize: 9, cellPadding: 8, textColor: [40, 40, 40] },
@@ -154,17 +155,17 @@ export async function generateDocumentPdf(opts: DocOptions) {
       doc.text(val, W - M, y, { align: "right" });
       y += bold ? 18 : 14;
     };
-    row("Subtotal", formatMYR(opts.subtotal ?? 0));
-    if ((opts.discount ?? 0) > 0) row("Discount", `−${formatMYR(opts.discount ?? 0)}`);
-    row("Tax", formatMYR(opts.tax ?? 0));
+    row("Subtotal", formatMoney(opts.subtotal ?? 0, cur));
+    if ((opts.discount ?? 0) > 0) row("Discount", `−${formatMoney(opts.discount ?? 0, cur)}`);
+    row("Tax", formatMoney(opts.tax ?? 0, cur));
     doc.setDrawColor(220, 220, 220);
     doc.line(totalsX, y - 4, W - M, y - 4);
     y += 4;
-    row("Total", formatMYR(opts.total ?? 0), true);
+    row("Total", formatMoney(opts.total ?? 0, cur), true);
     if (opts.amount_paid !== undefined && opts.type === "INVOICE") {
-      row("Paid", formatMYR(opts.amount_paid));
+      row("Paid", formatMoney(opts.amount_paid, cur));
       const outstanding = Math.max(0, (opts.total ?? 0) - (opts.amount_paid ?? 0));
-      row("Outstanding", formatMYR(outstanding), true);
+      row("Outstanding", formatMoney(outstanding, cur), true);
     }
   }
 
@@ -179,7 +180,7 @@ export async function generateDocumentPdf(opts: DocOptions) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(20);
     doc.setTextColor(BRAND.r, BRAND.g, BRAND.b);
-    doc.text(formatMYR(opts.amount ?? 0), M + 16, y + 52);
+    doc.text(formatMoney(opts.amount ?? 0, cur), M + 16, y + 52);
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
@@ -260,13 +261,14 @@ export function buildWhatsappShareUrl(opts: {
   const phone = sanitizePhone(opts.client?.phone);
   const greeting = opts.client?.contact_person || opts.client?.client_name || "there";
   const biz = opts.business?.business_name || "us";
+  const cur: string = opts.business?.currency || "MYR";
   const label = opts.type.charAt(0) + opts.type.slice(1).toLowerCase();
   const lines = [
     `Hi ${greeting},`,
     "",
     opts.type === "RECEIPT"
-      ? `Please find your ${label.toLowerCase()} ${opts.number} for ${formatMYR(opts.amount)} from ${biz} attached.`
-      : `Please find ${label.toLowerCase()} ${opts.number} for ${formatMYR(opts.amount)} from ${biz} attached.`,
+      ? `Please find your ${label.toLowerCase()} ${opts.number} for ${formatMoney(opts.amount, cur)} from ${biz} attached.`
+      : `Please find ${label.toLowerCase()} ${opts.number} for ${formatMoney(opts.amount, cur)} from ${biz} attached.`,
     opts.dueDate ? `Due date: ${formatDate(opts.dueDate)}` : "",
     "",
     "Thank you!",

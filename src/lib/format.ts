@@ -1,10 +1,21 @@
-export function formatMYR(amount: number | string | null | undefined): string {
+import { getCurrency } from "./currency";
+
+export function formatMoney(amount: number | string | null | undefined, currency?: string): string {
   const n = typeof amount === "string" ? Number(amount) : (amount ?? 0);
-  return new Intl.NumberFormat("en-MY", {
-    style: "currency",
-    currency: "MYR",
-    minimumFractionDigits: 2,
-  }).format(isFinite(n) ? n : 0);
+  const cur = (currency || getCurrency() || "MYR").toUpperCase();
+  try {
+    return new Intl.NumberFormat("en-MY", {
+      style: "currency",
+      currency: cur,
+      minimumFractionDigits: 2,
+    }).format(isFinite(n) ? n : 0);
+  } catch {
+    return `${cur} ${(isFinite(n) ? n : 0).toFixed(2)}`;
+  }
+}
+
+export function formatMYR(amount: number | string | null | undefined, currency?: string): string {
+  return formatMoney(amount, currency);
 }
 
 export function formatDate(d: string | Date | null | undefined): string {

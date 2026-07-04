@@ -1,8 +1,23 @@
 import { Outlet } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
+import { supabase } from "@/integrations/supabase/client";
+import { setCurrency } from "@/lib/currency";
 
 export function AppShell() {
+  const { data } = useQuery({
+    queryKey: ["business_profile"],
+    queryFn: async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return null;
+      const { data } = await supabase.from("business_profiles").select("currency").eq("user_id", u.user.id).maybeSingle();
+      return data;
+    },
+  });
+  useEffect(() => { if (data?.currency) setCurrency(data.currency); }, [data?.currency]);
+
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">

@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { setCurrency } from "@/lib/currency";
 
 const CURRENCIES = [
   { code: "MYR", label: "Malaysian Ringgit (RM)" },
@@ -73,6 +74,7 @@ function SettingsPage() {
       logo_url: form.logo_url, currency: form.currency || "MYR",
     }).eq("id", form.id);
     if (error) return toast.error(error.message);
+    setCurrency(form.currency || "MYR");
     toast.success("Settings saved");
     qc.invalidateQueries({ queryKey: ["business_profile"] });
   }
