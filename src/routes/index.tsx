@@ -314,48 +314,56 @@ function DashboardMockup() {
   );
 }
 
-function StatTile({ label, value, trend }: { label: string; value: string; trend: "up" | "down" }) {
-  const Icon = trend === "up" ? ArrowUpRight : ArrowDownRight;
+function MiniStat({ label, value, icon }: { label: string; value: string; icon: "up" | "down" | "warn" }) {
+  const Icon = icon === "down" ? ArrowDownRight : icon === "warn" ? AlertCircle : ArrowUpRight;
+  const tone =
+    icon === "up"
+      ? "bg-success/10 text-success"
+      : icon === "warn"
+      ? "bg-warning/10 text-warning"
+      : "bg-destructive/10 text-destructive";
   return (
-    <div className="rounded-2xl border border-border bg-card p-3">
-      <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</div>
-      <div className="mt-1 flex items-center justify-between">
-        <div className="text-sm font-semibold">{value}</div>
-        <span
-          className={`grid h-6 w-6 place-items-center rounded-lg ${
-            trend === "up" ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"
-          }`}
-        >
-          <Icon className="h-3.5 w-3.5" />
+    <div className="rounded-xl border border-border bg-card p-2.5">
+      <div className="flex items-center justify-between">
+        <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
+        <span className={`grid h-4 w-4 place-items-center rounded ${tone}`}>
+          <Icon className="h-2.5 w-2.5" />
         </span>
       </div>
+      <div className="mt-1 text-xs font-semibold tracking-tight">{value}</div>
     </div>
   );
 }
 
-function ListRow({
-  name,
-  sub,
+function RecentRow({
+  primary,
+  secondary,
   amount,
-  tone,
+  meta,
+  ok,
 }: {
-  name: string;
-  sub: string;
+  primary: string;
+  secondary: string;
   amount: string;
-  tone: "ok" | "warn";
+  meta: string;
+  ok?: boolean;
 }) {
   return (
-    <li className="flex items-center justify-between">
+    <li className="flex items-center justify-between gap-2">
       <div className="min-w-0">
-        <div className="truncate font-medium text-foreground">{name}</div>
-        <div className="text-muted-foreground">{sub}</div>
+        <div className="truncate font-medium text-foreground">{primary}</div>
+        <div className="truncate text-muted-foreground">{secondary}</div>
       </div>
-      <div className={`font-semibold ${tone === "ok" ? "text-primary" : "text-foreground"}`}>
-        {amount}
+      <div className="text-right">
+        <div className="font-semibold text-foreground">{amount}</div>
+        <div className={`text-[9px] uppercase tracking-wide ${ok ? "text-success" : "text-muted-foreground"}`}>
+          {meta}
+        </div>
       </div>
     </li>
   );
 }
+
 
 function MiniChart() {
   // Static SVG mini chart
