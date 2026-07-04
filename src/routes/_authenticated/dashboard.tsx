@@ -87,6 +87,8 @@ function Dashboard() {
       <BusinessHealthScore
         revenue={data?.totalRev ?? 0}
         expenses={data?.totalExp ?? 0}
+        prevRevenue={data?.prevRev ?? 0}
+        prevExpenses={data?.prevExp ?? 0}
         loading={isLoading}
       />
 
