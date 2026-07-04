@@ -7,6 +7,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { setCurrency } from "@/lib/currency";
 
 export function AppShell() {
+  const { data } = useQuery({
+    queryKey: ["business_profile"],
+    queryFn: async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return null;
+      const { data } = await supabase.from("business_profiles").select("currency").eq("user_id", u.user.id).maybeSingle();
+      return data;
+    },
+  });
+  useEffect(() => { if (data?.currency) setCurrency(data.currency); }, [data?.currency]);
+
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
