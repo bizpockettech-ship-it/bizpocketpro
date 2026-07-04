@@ -1,6 +1,10 @@
 import { Outlet } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
+import { supabase } from "@/integrations/supabase/client";
+import { setCurrency } from "@/lib/currency";
 
 export function AppShell() {
   return (
