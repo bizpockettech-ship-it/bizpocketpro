@@ -221,57 +221,91 @@ function DashboardMockup() {
           <div className="h-5 w-5 rounded-full bg-muted" />
         </div>
 
-        <div className="mt-5 flex items-center justify-between">
+        {/* Page header */}
+        <div className="mt-5 flex items-start justify-between gap-3">
           <div>
-            <div className="text-xs text-muted-foreground">Cash Flow Overview</div>
-            <div className="text-lg font-semibold">November 2026</div>
+            <div className="text-lg font-semibold tracking-tight">Dashboard</div>
+            <div className="text-xs text-muted-foreground">Your business at a glance.</div>
           </div>
-          <div className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
-            +18.4% MoM
+          <div className="flex items-center gap-1.5">
+            <span className="rounded-md border border-border px-2 py-1 text-[10px] font-medium">+ Client</span>
+            <span className="rounded-md bg-primary px-2 py-1 text-[10px] font-medium text-primary-foreground">+ Quotation</span>
           </div>
         </div>
 
-        {/* Stat tiles */}
-        <div className="mt-4 grid grid-cols-3 gap-3">
-          <StatTile label="Income" value="RM 24,860" trend="up" />
-          <StatTile label="Expenses" value="RM 6,210" trend="down" />
-          <StatTile label="Net Profit" value="RM 18,650" trend="up" />
-        </div>
-
-        {/* Chart */}
-        <div className="mt-4 rounded-2xl border border-border bg-card p-4">
+        {/* Onboarding checklist */}
+        <div className="mt-4 rounded-2xl border border-border bg-gradient-to-br from-primary/5 via-card to-card p-3">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium">Monthly Cash Flow</div>
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary" />Income</span>
-              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-muted-foreground/40" />Expenses</span>
+            <div className="flex items-center gap-1.5 text-xs font-medium">
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              You're 67% set up!
             </div>
+            <div className="text-sm font-semibold text-primary">4<span className="text-muted-foreground text-[10px]">/6</span></div>
           </div>
-          <MiniChart />
+          <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-primary to-primary/70" style={{ width: "67%" }} />
+          </div>
         </div>
 
-        {/* Lists */}
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-border bg-card p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <div className="text-sm font-medium">Outstanding Invoices</div>
-              <AlertCircle className="h-4 w-4 text-warning" />
+        {/* Business Health Score */}
+        <div className="mt-3 rounded-2xl border border-border bg-card p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Business Health</div>
+              <div className="mt-0.5 flex items-baseline gap-1.5">
+                <span className="text-2xl font-semibold tracking-tight text-success">82</span>
+                <span className="text-xs text-muted-foreground">/ 100 · Strong</span>
+              </div>
             </div>
-            <ul className="space-y-2.5 text-xs">
-              <ListRow name="Aria Studios" sub="INV-014" amount="RM 1,200" tone="warn" />
-              <ListRow name="Lumen Co." sub="INV-012" amount="RM 850" tone="warn" />
-              <ListRow name="Bytewise" sub="INV-011" amount="RM 3,400" tone="warn" />
+            <div className="rounded-full bg-success/10 px-2.5 py-1 text-[11px] font-medium text-success flex items-center gap-1">
+              <ArrowUpRight className="h-3 w-3" /> +18.4% MoM
+            </div>
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-1.5 text-[10px] text-muted-foreground">
+            <div className="rounded-md bg-muted/50 px-2 py-1">Cash flow ✓</div>
+            <div className="rounded-md bg-muted/50 px-2 py-1">Margins ✓</div>
+            <div className="rounded-md bg-muted/50 px-2 py-1">Collections ✓</div>
+          </div>
+        </div>
+
+        {/* Stat tiles — match real dashboard's 5 metrics */}
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          <MiniStat label="Today's Rev" value="RM 480" icon="up" />
+          <MiniStat label="Monthly Rev" value="RM 24,860" icon="up" />
+          <MiniStat label="Outstanding" value="RM 5,450" icon="warn" />
+          <MiniStat label="Expenses" value="RM 6,210" icon="down" />
+          <MiniStat label="Profit" value="RM 18,650" icon="up" />
+          <MiniStat label="Clients" value="24" icon="up" />
+        </div>
+
+        {/* Recent lists — Invoices + Quotations (match real dashboard) */}
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="rounded-2xl border border-border bg-card p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-medium">
+                <Receipt className="h-3.5 w-3.5 text-muted-foreground" />
+                Recent Invoices
+              </div>
+              <span className="text-[10px] text-muted-foreground">View all</span>
+            </div>
+            <ul className="space-y-2 text-[11px]">
+              <RecentRow primary="INV-014" secondary="Aria Studios" amount="RM 1,200" meta="SENT" />
+              <RecentRow primary="INV-013" secondary="Halia Creative" amount="RM 2,450" meta="PAID" ok />
+              <RecentRow primary="INV-012" secondary="Lumen Co." amount="RM 850" meta="SENT" />
             </ul>
           </div>
-          <div className="rounded-2xl border border-border bg-card p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <div className="text-sm font-medium">Recent Payments</div>
-              <CircleDollarSign className="h-4 w-4 text-primary" />
+          <div className="rounded-2xl border border-border bg-card p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-medium">
+                <FileText className="h-3.5 w-3.5 text-muted-foreground" />
+                Recent Quotations
+              </div>
+              <span className="text-[10px] text-muted-foreground">View all</span>
             </div>
-            <ul className="space-y-2.5 text-xs">
-              <ListRow name="Halia Creative" sub="Paid · Today" amount="RM 2,450" tone="ok" />
-              <ListRow name="Northwind" sub="Paid · Yesterday" amount="RM 980" tone="ok" />
-              <ListRow name="Pixel Labs" sub="Paid · 2 days" amount="RM 1,640" tone="ok" />
+            <ul className="space-y-2 text-[11px]">
+              <RecentRow primary="QUO-021" secondary="Northwind" amount="RM 3,200" meta="SENT" />
+              <RecentRow primary="QUO-020" secondary="Pixel Labs" amount="RM 1,640" meta="ACCEPTED" ok />
+              <RecentRow primary="QUO-019" secondary="Bytewise" amount="RM 4,800" meta="DRAFT" />
             </ul>
           </div>
         </div>
