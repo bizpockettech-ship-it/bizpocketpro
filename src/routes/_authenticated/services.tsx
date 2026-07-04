@@ -46,7 +46,7 @@ function ServicesPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["services"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("services").select("*").order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("services").select("*").is("deleted_at", null).order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
