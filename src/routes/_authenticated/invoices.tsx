@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Receipt, Plus, DollarSign, Download, MessageCircle } from "lucide-react";
+import { Receipt, Plus, DollarSign, Download, MessageCircle, Search } from "lucide-react";
 import { toast } from "sonner";
 import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,6 +32,7 @@ function InvoicesPage() {
   const qc = useQueryClient();
   const [paying, setPaying] = useState<any>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const { data, isLoading } = useQuery({
     queryKey: ["invoices"],
@@ -44,7 +45,14 @@ function InvoicesPage() {
     },
   });
 
-  const filtered = (data ?? []).filter((inv: any) => statusFilter === "all" || inv.status === statusFilter);
+  const query = searchQuery.trim().toLowerCase();
+  const filtered = (data ?? []).filter((inv: any) => {
+    const matchesStatus = statusFilter === "all" || inv.status === statusFilter;
+    const matchesSearch = !query ||
+      inv.number?.toLowerCase().includes(query) ||
+      inv.clients?.client_name?.toLowerCase().includes(query);
+    return matchesStatus && matchesSearch;
+  });
 
   return (
     <div>
@@ -56,7 +64,16 @@ function InvoicesPage() {
 
       {!isLoading && data && data.length > 0 && (
         <div className="flex items-center gap-2 mb-3">
-          <Label className="text-xs text-muted-foreground">Filter</Label>
+          <div className="relative">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+            <Input
+              placeholder="Search by number or client..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-8 h-9 w-[220px]"
+            />
+          </div>
+          <Label className="text-xs text-muted-foreground ml-2">Filter</Label>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[160px] h-9"><SelectValue /></SelectTrigger>
             <SelectContent>
