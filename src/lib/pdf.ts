@@ -261,6 +261,7 @@ export function buildWhatsappShareUrl(opts: {
   const phone = sanitizePhone(opts.client?.phone);
   const greeting = opts.client?.contact_person || opts.client?.client_name || "there";
   const biz = opts.business?.business_name || "us";
+  const cur: string = opts.business?.currency || "MYR";
   const label = opts.type.charAt(0) + opts.type.slice(1).toLowerCase();
   const lines = [
     `Hi ${greeting},`,
