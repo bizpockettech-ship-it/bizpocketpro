@@ -192,6 +192,9 @@ function SettingsPage() {
               </Select>
               <p className="text-xs text-muted-foreground">Used on quotations, invoices, and receipts. Default is MYR (RM).</p>
             </Field>
+          </Section>
+
+
 
           <div>
             <h2 className="text-sm font-semibold mb-1">Document Templates</h2>
