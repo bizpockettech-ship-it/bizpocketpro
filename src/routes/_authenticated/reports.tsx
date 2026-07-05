@@ -187,6 +187,46 @@ function ReportsPage() {
     doc.save(`profit-loss-${selectedMonth}.pdf`);
   };
 
+  const downloadCSV = () => {
+    if (!pl || !selectedMonth) return;
+    const b = data?.business ?? {};
+    const cur: string = b.currency || "MYR";
+    const esc = (v: string | number) => {
+      const s = String(v ?? "");
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const rows: (string | number)[][] = [
+      ["Profit & Loss Statement"],
+      ["Business", b.business_name ?? ""],
+      ["Period", monthLabel(selectedMonth)],
+      ["Currency", cur],
+      ["Generated", formatDate(new Date())],
+      [],
+      ["Section", "Category", "Amount"],
+      ["Revenue", "Sales & services (receipts)", pl.revenue.toFixed(2)],
+      ["Revenue", "Total revenue", pl.revenue.toFixed(2)],
+      [],
+    ];
+    const expRows = Object.entries(pl.byCat).sort((a, b) => b[1] - a[1]);
+    if (expRows.length) {
+      expRows.forEach(([c, v]) => rows.push(["Expenses", c, v.toFixed(2)]));
+    } else {
+      rows.push(["Expenses", "No expenses recorded", "0.00"]);
+    }
+    rows.push(["Expenses", "Total expenses", pl.expensesTotal.toFixed(2)]);
+    rows.push([]);
+    rows.push([pl.netProfit >= 0 ? "Net profit" : "Net loss", "", pl.netProfit.toFixed(2)]);
+
+    const csv = rows.map((r) => r.map(esc).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `profit-loss-${selectedMonth}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div>
       <PageHeader title="Reports" description="Last 6 months." />
