@@ -66,6 +66,7 @@ function Dashboard() {
     { label: "Outstanding", value: data?.outstanding, icon: AlertCircle, accent: "text-warning" },
     { label: "Monthly Expenses", value: data?.monthExp, icon: Wallet, accent: "text-destructive" },
     { label: "Profit (Month)", value: data?.profit, icon: TrendingUp, accent: (data?.profit ?? 0) >= 0 ? "text-success" : "text-destructive" },
+    { label: "Clients", value: data?.clientCount, icon: Users, accent: "text-primary", raw: true },
   ];
 
 
