@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Plus, TrendingUp, AlertCircle, Wallet, Receipt, FileText, CheckCircle2, Circle, Sparkles } from "lucide-react";
+import { Plus, TrendingUp, AlertCircle, Wallet, Receipt, FileText, CheckCircle2, Circle, Sparkles, Users } from "lucide-react";
 import { formatMYR, formatDate } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BusinessHealthScore } from "@/components/BusinessHealthScore";
@@ -66,6 +66,7 @@ function Dashboard() {
     { label: "Outstanding", value: data?.outstanding, icon: AlertCircle, accent: "text-warning" },
     { label: "Monthly Expenses", value: data?.monthExp, icon: Wallet, accent: "text-destructive" },
     { label: "Profit (Month)", value: data?.profit, icon: TrendingUp, accent: (data?.profit ?? 0) >= 0 ? "text-success" : "text-destructive" },
+    { label: "Clients", value: data?.clientCount, icon: Users, accent: "text-primary", raw: true },
   ];
 
 
@@ -101,7 +102,7 @@ function Dashboard() {
               <s.icon className={`size-4 ${s.accent}`} />
             </div>
             <div className="mt-3 text-2xl font-semibold tracking-tight">
-              {isLoading ? <Skeleton className="h-8 w-24" /> : formatMYR(s.value)}
+              {isLoading ? <Skeleton className="h-8 w-24" /> : s.raw ? (s.value ?? 0) : formatMYR(s.value)}
             </div>
           </div>
         ))}
