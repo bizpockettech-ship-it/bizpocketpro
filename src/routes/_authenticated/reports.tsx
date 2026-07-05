@@ -259,7 +259,7 @@ function ReportsPage() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
               <div>
                 <div className="font-medium">Profit & Loss</div>
-                <div className="text-sm text-muted-foreground">Monthly summary — download as PDF.</div>
+                <div className="text-sm text-muted-foreground">Monthly summary — download as PDF or CSV.</div>
               </div>
               <div className="flex items-center gap-2">
                 <Select value={selectedMonth} onValueChange={setMonth}>
