@@ -11,6 +11,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { setCurrency } from "@/lib/currency";
+import { TemplatePreview } from "@/components/TemplatePreview";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const TEMPLATES: { id: "classic" | "modern" | "minimal"; name: string; desc: string }[] = [
+  { id: "classic", name: "Classic", desc: "Accent bar with clean typography" },
+  { id: "modern",  name: "Modern",  desc: "Bold colored header band" },
+  { id: "minimal", name: "Minimal", desc: "Monochrome, distraction-free" },
+];
+
 
 const CURRENCIES = [
   { code: "MYR", label: "Malaysian Ringgit (RM)" },
