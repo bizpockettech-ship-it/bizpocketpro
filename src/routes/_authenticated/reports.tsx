@@ -270,6 +270,9 @@ function ReportsPage() {
                     ))}
                   </SelectContent>
                 </Select>
+                <Button variant="outline" onClick={downloadCSV} disabled={!pl}>
+                  <FileSpreadsheet className="h-4 w-4 mr-2" /> CSV
+                </Button>
                 <Button onClick={downloadPL} disabled={!pl}>
                   <Download className="h-4 w-4 mr-2" /> Download PDF
                 </Button>
