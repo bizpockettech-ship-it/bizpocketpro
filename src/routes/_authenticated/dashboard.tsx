@@ -102,7 +102,7 @@ function Dashboard() {
               <s.icon className={`size-4 ${s.accent}`} />
             </div>
             <div className="mt-3 text-2xl font-semibold tracking-tight">
-              {isLoading ? <Skeleton className="h-8 w-24" /> : formatMYR(s.value)}
+              {isLoading ? <Skeleton className="h-8 w-24" /> : s.raw ? (s.value ?? 0) : formatMYR(s.value)}
             </div>
           </div>
         ))}
