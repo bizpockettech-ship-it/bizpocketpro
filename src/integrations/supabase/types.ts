@@ -27,11 +27,14 @@ export type Database = {
           email: string | null
           id: string
           invoice_prefix: string
+          invoice_template: string
           logo_url: string | null
           owner_name: string | null
           phone: string | null
           quotation_prefix: string
+          quotation_template: string
           receipt_prefix: string
+          receipt_template: string
           signature_url: string | null
           ssm_number: string | null
           stamp_url: string | null
@@ -53,11 +56,14 @@ export type Database = {
           email?: string | null
           id?: string
           invoice_prefix?: string
+          invoice_template?: string
           logo_url?: string | null
           owner_name?: string | null
           phone?: string | null
           quotation_prefix?: string
+          quotation_template?: string
           receipt_prefix?: string
+          receipt_template?: string
           signature_url?: string | null
           ssm_number?: string | null
           stamp_url?: string | null
@@ -79,11 +85,14 @@ export type Database = {
           email?: string | null
           id?: string
           invoice_prefix?: string
+          invoice_template?: string
           logo_url?: string | null
           owner_name?: string | null
           phone?: string | null
           quotation_prefix?: string
+          quotation_template?: string
           receipt_prefix?: string
+          receipt_template?: string
           signature_url?: string | null
           ssm_number?: string | null
           stamp_url?: string | null

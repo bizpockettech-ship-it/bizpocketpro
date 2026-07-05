@@ -11,6 +11,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { setCurrency } from "@/lib/currency";
+import { TemplatePreview } from "@/components/TemplatePreview";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const TEMPLATES: { id: "classic" | "modern" | "minimal"; name: string; desc: string }[] = [
+  { id: "classic", name: "Classic", desc: "Accent bar with clean typography" },
+  { id: "modern",  name: "Modern",  desc: "Bold colored header band" },
+  { id: "minimal", name: "Minimal", desc: "Monochrome, distraction-free" },
+];
+
 
 const CURRENCIES = [
   { code: "MYR", label: "Malaysian Ringgit (RM)" },
@@ -72,6 +82,10 @@ function SettingsPage() {
       bank_account_number: form.bank_account_number, invoice_prefix: form.invoice_prefix,
       quotation_prefix: form.quotation_prefix, receipt_prefix: form.receipt_prefix,
       logo_url: form.logo_url, currency: form.currency || "MYR",
+      quotation_template: form.quotation_template || "classic",
+      invoice_template: form.invoice_template || "classic",
+      receipt_template: form.receipt_template || "classic",
+
     }).eq("id", form.id);
     if (error) return toast.error(error.message);
     setCurrency(form.currency || "MYR");
@@ -179,6 +193,51 @@ function SettingsPage() {
               <p className="text-xs text-muted-foreground">Used on quotations, invoices, and receipts. Default is MYR (RM).</p>
             </Field>
           </Section>
+
+
+
+          <div>
+            <h2 className="text-sm font-semibold mb-1">Document Templates</h2>
+            <p className="text-xs text-muted-foreground mb-4">Choose a design for each document type. Preview updates instantly; click Save changes to apply.</p>
+            <div className="space-y-6">
+              {(["QUOTATION","INVOICE","RECEIPT"] as const).map((type) => {
+                const key = type === "QUOTATION" ? "quotation_template" : type === "INVOICE" ? "invoice_template" : "receipt_template";
+                const current = form[key] ?? "classic";
+                return (
+                  <div key={type}>
+                    <div className="text-sm font-medium mb-2 capitalize">{type.toLowerCase()}</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {TEMPLATES.map(t => {
+                        const selected = current === t.id;
+                        return (
+                          <button
+                            type="button"
+                            key={t.id}
+                            onClick={() => setForm({ ...form, [key]: t.id })}
+                            className={cn(
+                              "text-left rounded-xl border p-3 transition hover:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30",
+                              selected ? "border-primary ring-2 ring-primary/30 bg-primary/5" : "border-border"
+                            )}
+                          >
+                            <TemplatePreview variant={t.id} docType={type} />
+                            <div className="mt-2 flex items-center justify-between">
+                              <div>
+                                <div className="text-sm font-medium">{t.name}</div>
+                                <div className="text-xs text-muted-foreground">{t.desc}</div>
+                              </div>
+                              {selected && <Check className="h-4 w-4 text-primary shrink-0" />}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+
 
 
           <div className="pt-2"><Button type="submit">Save changes</Button></div>

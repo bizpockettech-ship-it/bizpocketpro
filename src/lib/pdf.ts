@@ -38,60 +38,140 @@ export async function generateDocumentPdf(opts: DocOptions) {
   const cur: string = b.currency || "MYR";
   const c = opts.client ?? {};
 
-  // Header band
-  doc.setFillColor(BRAND.r, BRAND.g, BRAND.b);
-  doc.rect(0, 0, W, 6, "F");
+  // Template selection
+  const tplKey = opts.type === "QUOTATION" ? "quotation_template"
+               : opts.type === "INVOICE"   ? "invoice_template"
+               : "receipt_template";
+  const template: "classic" | "modern" | "minimal" = (b?.[tplKey] || "classic");
 
-  // Business
-  // Logo (optional)
   const logo = await loadLogoDataUrl(b.logo_url);
-  let textX = M;
-  if (logo) {
-    try {
-      const { w, h } = fitLogo(logo.width, logo.height, 70, 50);
-      doc.addImage(logo.dataUrl, logo.format, M, 30, w, h);
-      textX = M + w + 12;
-    } catch { /* ignore bad image */ }
-  }
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(16);
-  doc.setTextColor(20, 20, 20);
-  doc.text(b.business_name ?? "Your Business", textX, 50);
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(90, 90, 90);
   const bizLines = [
     b.address, b.phone, b.email, b.website,
     b.ssm_number ? `SSM: ${b.ssm_number}` : null,
     b.tax_number ? `Tax: ${b.tax_number}` : null,
   ].filter(Boolean) as string[];
-  bizLines.forEach((l, i) => doc.text(l, textX, 66 + i * 12));
-
-  // Doc title block (right)
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(22);
-  doc.setTextColor(BRAND.r, BRAND.g, BRAND.b);
-  doc.text(opts.type, W - M, 50, { align: "right" });
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(60, 60, 60);
   const meta: [string, string][] = [["No.", opts.number]];
   if (opts.issue_date) meta.push(["Date", formatDate(opts.issue_date)]);
   if (opts.due_date) meta.push(["Due", formatDate(opts.due_date)]);
   if (opts.invoice_number) meta.push(["Invoice", opts.invoice_number]);
   if (opts.status) meta.push(["Status", String(opts.status).toUpperCase()]);
-  meta.forEach(([k, v], i) => {
-    const y = 70 + i * 14;
-    doc.setTextColor(140, 140, 140);
-    doc.text(k, W - M - 110, y);
-    doc.setTextColor(30, 30, 30);
-    doc.text(v, W - M, y, { align: "right" });
-  });
 
-  const headerBottom = Math.max(66 + bizLines.length * 12, 70 + meta.length * 14) + 14;
+  let headerBottom = 0;
+
+  if (template === "modern") {
+    // Full colored header band
+    const bandH = 110;
+    doc.setFillColor(BRAND.r, BRAND.g, BRAND.b);
+    doc.rect(0, 0, W, bandH, "F");
+    let tx = M;
+    if (logo) {
+      try {
+        const { w, h } = fitLogo(logo.width, logo.height, 60, 44);
+        doc.addImage(logo.dataUrl, logo.format, M, 24, w, h);
+        tx = M + w + 12;
+      } catch { /* ignore */ }
+    }
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.setTextColor(255, 255, 255);
+    doc.text(b.business_name ?? "Your Business", tx, 46);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(230, 245, 232);
+    bizLines.slice(0, 3).forEach((l, i) => doc.text(l, tx, 62 + i * 12));
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(24);
+    doc.setTextColor(255, 255, 255);
+    doc.text(opts.type, W - M, 46, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    meta.forEach(([k, v], i) => {
+      const y = 66 + i * 13;
+      doc.setTextColor(210, 235, 214);
+      doc.text(k, W - M - 110, y);
+      doc.setTextColor(255, 255, 255);
+      doc.text(v, W - M, y, { align: "right" });
+    });
+    headerBottom = bandH + 12;
+  } else if (template === "minimal") {
+    // Clean, monochrome, no accent bar
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(20);
+    doc.setTextColor(20, 20, 20);
+    doc.text(opts.type, M, 50);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(100, 100, 100);
+    doc.text(`No. ${opts.number}`, M, 66);
+
+    let tx = W - M;
+    let topY = 40;
+    if (logo) {
+      try {
+        const { w, h } = fitLogo(logo.width, logo.height, 60, 40);
+        doc.addImage(logo.dataUrl, logo.format, W - M - w, topY, w, h);
+        topY += h + 6;
+      } catch { /* ignore */ }
+    }
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(20, 20, 20);
+    doc.text(b.business_name ?? "Your Business", tx, topY + 8, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(110, 110, 110);
+    bizLines.forEach((l, i) => doc.text(l, tx, topY + 22 + i * 11, { align: "right" }));
+
+    headerBottom = Math.max(80, topY + 22 + bizLines.length * 11) + 8;
+    doc.setDrawColor(30, 30, 30);
+    doc.setLineWidth(1);
+    doc.line(M, headerBottom - 6, W - M, headerBottom - 6);
+    doc.setLineWidth(0.5);
+    // add second meta lines under number if any
+    if (meta.length > 1) {
+      doc.setFontSize(9);
+      doc.setTextColor(100, 100, 100);
+      const extra = meta.slice(1).map(([k, v]) => `${k}: ${v}`).join("   ");
+      doc.text(extra, M, headerBottom - 14);
+    }
+  } else {
+    // classic (default) — accent bar + right-aligned green title
+    doc.setFillColor(BRAND.r, BRAND.g, BRAND.b);
+    doc.rect(0, 0, W, 6, "F");
+    let textX = M;
+    if (logo) {
+      try {
+        const { w, h } = fitLogo(logo.width, logo.height, 70, 50);
+        doc.addImage(logo.dataUrl, logo.format, M, 30, w, h);
+        textX = M + w + 12;
+      } catch { /* ignore */ }
+    }
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.setTextColor(20, 20, 20);
+    doc.text(b.business_name ?? "Your Business", textX, 50);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(90, 90, 90);
+    bizLines.forEach((l, i) => doc.text(l, textX, 66 + i * 12));
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(22);
+    doc.setTextColor(BRAND.r, BRAND.g, BRAND.b);
+    doc.text(opts.type, W - M, 50, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    meta.forEach(([k, v], i) => {
+      const y = 70 + i * 14;
+      doc.setTextColor(140, 140, 140);
+      doc.text(k, W - M - 110, y);
+      doc.setTextColor(30, 30, 30);
+      doc.text(v, W - M, y, { align: "right" });
+    });
+    headerBottom = Math.max(66 + bizLines.length * 12, 70 + meta.length * 14) + 14;
+  }
+
 
   // Bill To
   doc.setDrawColor(230, 230, 230);
