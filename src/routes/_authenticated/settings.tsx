@@ -198,44 +198,31 @@ function SettingsPage() {
 
           <div>
             <h2 className="text-sm font-semibold mb-1">Document Templates</h2>
-            <p className="text-xs text-muted-foreground mb-4">Choose a design for each document type. Preview updates instantly; click Save changes to apply.</p>
-            <div className="space-y-6">
+            <p className="text-xs text-muted-foreground mb-4">Pick a design for each document type. Preview updates instantly; click Save changes to apply.</p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {(["QUOTATION","INVOICE","RECEIPT"] as const).map((type) => {
                 const key = type === "QUOTATION" ? "quotation_template" : type === "INVOICE" ? "invoice_template" : "receipt_template";
-                const current = form[key] ?? "classic";
+                const current = (form[key] ?? "classic") as "classic" | "modern" | "minimal";
                 return (
-                  <div key={type}>
-                    <div className="text-sm font-medium mb-2 capitalize">{type.toLowerCase()}</div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      {TEMPLATES.map(t => {
-                        const selected = current === t.id;
-                        return (
-                          <button
-                            type="button"
-                            key={t.id}
-                            onClick={() => setForm({ ...form, [key]: t.id })}
-                            className={cn(
-                              "text-left rounded-xl border p-3 transition hover:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30",
-                              selected ? "border-primary ring-2 ring-primary/30 bg-primary/5" : "border-border"
-                            )}
-                          >
-                            <TemplatePreview variant={t.id} docType={type} />
-                            <div className="mt-2 flex items-center justify-between">
-                              <div>
-                                <div className="text-sm font-medium">{t.name}</div>
-                                <div className="text-xs text-muted-foreground">{t.desc}</div>
-                              </div>
-                              {selected && <Check className="h-4 w-4 text-primary shrink-0" />}
-                            </div>
-                          </button>
-                        );
-                      })}
+                  <div key={type} className="space-y-2">
+                    <Label className="capitalize">{type.toLowerCase()}</Label>
+                    <Select value={current} onValueChange={(v) => setForm({ ...form, [key]: v })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {TEMPLATES.map(t => (
+                          <SelectItem key={t.id} value={t.id}>{t.name} — {t.desc}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <div className="rounded-xl border p-2 bg-muted/30">
+                      <TemplatePreview variant={current} docType={type} />
                     </div>
                   </div>
                 );
               })}
             </div>
           </div>
+
 
 
 
