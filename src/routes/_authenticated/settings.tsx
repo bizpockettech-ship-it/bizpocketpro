@@ -82,6 +82,10 @@ function SettingsPage() {
       bank_account_number: form.bank_account_number, invoice_prefix: form.invoice_prefix,
       quotation_prefix: form.quotation_prefix, receipt_prefix: form.receipt_prefix,
       logo_url: form.logo_url, currency: form.currency || "MYR",
+      quotation_template: form.quotation_template || "classic",
+      invoice_template: form.invoice_template || "classic",
+      receipt_template: form.receipt_template || "classic",
+
     }).eq("id", form.id);
     if (error) return toast.error(error.message);
     setCurrency(form.currency || "MYR");
