@@ -48,6 +48,7 @@ async function sendReceiptWhatsapp(r: any) {
 }
 
 function ReceiptsPage() {
+  const [query, setQuery] = useState("");
   const { data, isLoading } = useQuery({
     queryKey: ["receipts"],
     queryFn: async () => {
@@ -59,16 +60,35 @@ function ReceiptsPage() {
     },
   });
 
+  const filtered = useMemo(() => {
+    if (!data) return data;
+    const q = query.trim().toLowerCase();
+    if (!q) return data;
+    return data.filter((r: any) =>
+      (r.number ?? "").toLowerCase().includes(q) ||
+      (r.clients?.client_name ?? "").toLowerCase().includes(q)
+    );
+  }, [data, query]);
+
   return (
     <div>
       <PageHeader title="Receipts" description="Auto-generated when payments are recorded." />
+      <div className="relative mb-4">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+        <Input
+          placeholder="Search by client name or receipt number"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="pl-9"
+        />
+      </div>
       {isLoading ? (
         <div className="space-y-2">{[...Array(4)].map((_,i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
-      ) : !data || data.length === 0 ? (
-        <EmptyState icon={FileCheck} title="No receipts yet" description="Receipts appear automatically after you record an invoice payment." />
+      ) : !filtered || filtered.length === 0 ? (
+        <EmptyState icon={FileCheck} title={query ? "No matching receipts" : "No receipts yet"} description={query ? "Try a different client name or receipt number." : "Receipts appear automatically after you record an invoice payment."} />
       ) : (
         <div className="bg-card border rounded-2xl shadow-soft overflow-hidden divide-y">
-          {data.map((r: any) => (
+          {filtered.map((r: any) => (
             <div key={r.id} className="flex items-center justify-between p-4 hover:bg-accent/30">
               <div className="min-w-0">
                 <div className="font-medium">{r.number}</div>
