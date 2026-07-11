@@ -12,6 +12,24 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/auth")({
   ssr: false,
   component: AuthPage,
+  head: () => ({
+    meta: [
+      { title: "Sign in to BizPocket — Your business in your pocket" },
+      {
+        name: "description",
+        content:
+          "Sign in or create your BizPocket account to manage quotations, invoices, clients and cash flow for your Malaysian business.",
+      },
+      { property: "og:title", content: "Sign in to BizPocket" },
+      {
+        property: "og:description",
+        content:
+          "Access your BizPocket account to manage quotations, invoices, clients and cash flow.",
+      },
+      { property: "og:url", content: "https://bizpocket.my/auth" },
+    ],
+    links: [{ rel: "canonical", href: "https://bizpocket.my/auth" }],
+  }),
 });
 
 function AuthPage() {
