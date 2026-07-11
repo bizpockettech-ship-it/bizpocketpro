@@ -41,7 +41,9 @@ export const Route = createFileRoute("/")({
         content:
           "Quotations, invoices, clients and cash flow in one simple platform — built for Malaysian freelancers.",
       },
+      { property: "og:url", content: "https://bizpocket.my/" },
     ],
+    links: [{ rel: "canonical", href: "https://bizpocket.my/" }],
   }),
 });
 
