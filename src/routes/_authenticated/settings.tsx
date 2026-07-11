@@ -131,7 +131,7 @@ function SettingsPage() {
             <div className="md:col-span-2 flex items-center gap-4">
               <div className="size-20 rounded-xl border bg-muted/40 flex items-center justify-center overflow-hidden">
                 {logoPreview ? (
-                  <img src={logoPreview} alt="Logo" className="size-full object-contain" />
+                  <img src={logoPreview} alt="Your business logo preview" className="size-full object-contain" />
                 ) : (
                   <span className="text-xs text-muted-foreground">No logo</span>
                 )}
