@@ -631,7 +631,7 @@ function OnboardingPage() {
                       <PartyPopper className="size-10" />
                     </motion.div>
                     <h1 className="mt-6 text-3xl sm:text-4xl font-semibold tracking-tight">
-                      🎉 Congratulations!
+                      Your first quotation is ready 🎉
                     </h1>
                     <p className="mt-2 text-muted-foreground">
                       You've successfully created your first quotation.

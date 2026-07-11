@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /clients
+Disallow: /quotations
+Disallow: /invoices
+Disallow: /receipts
+Disallow: /expenses
+Disallow: /services
+Disallow: /reports
+Disallow: /settings
+Disallow: /onboarding
+
+Sitemap: https://bizpocket.my/sitemap.xml
