@@ -723,6 +723,9 @@ function Footer() {
           </div>
           <span>© {new Date().getFullYear()} BizPocket. Made in Malaysia.</span>
         </div>
+        <p className="mt-3 text-center text-xs text-muted-foreground/70">
+          Powered by BizPocket Technology (003868385-X)
+        </p>
       </div>
     </footer>
   );
