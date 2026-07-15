@@ -127,7 +127,7 @@ function PrivacyPolicy() {
             Privacy Policy
           </h1>
           <p className="mt-4 text-sm text-muted-foreground sm:text-base">
-            Last Updated: July 2026
+            Last Updated: {new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
           </p>
         </div>
 
