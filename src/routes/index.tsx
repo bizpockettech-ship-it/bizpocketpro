@@ -717,11 +717,17 @@ function Footer() {
           BizPocket is designed to make business finances simple, practical and stress-free for
           freelancers and service providers.
         </p>
-        <div className="mt-10 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-          <div className="grid h-6 w-6 place-items-center rounded-lg bg-primary">
-            <Wallet className="h-3 w-3 text-primary-foreground" />
+        <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <div className="grid h-6 w-6 place-items-center rounded-lg bg-primary">
+              <Wallet className="h-3 w-3 text-primary-foreground" />
+            </div>
+            <span>© {new Date().getFullYear()} BizPocket. Made in Malaysia.</span>
           </div>
-          <span>© {new Date().getFullYear()} BizPocket. Made in Malaysia.</span>
+          <span className="hidden sm:inline text-border">|</span>
+          <Link to="/privacy-policy" className="hover:text-foreground transition-colors">
+            Privacy Policy
+          </Link>
         </div>
         <p className="mt-3 text-center text-xs text-muted-foreground/70">
           Powered by BizPocket Technology (003868385-X)
