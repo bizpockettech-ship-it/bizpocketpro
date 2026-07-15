@@ -126,9 +126,9 @@ function PrivacyPolicy() {
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
             Privacy Policy
           </h1>
-        <p className="mt-4 text-sm text-muted-foreground sm:text-base">
-          Last Updated: {new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
-        </p>
+          <p className="mt-4 text-sm text-muted-foreground sm:text-base">
+            Last Updated: {new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
+          </p>
         </div>
 
         <p className="mb-12 text-center text-base text-muted-foreground sm:text-lg sm:mb-16">
