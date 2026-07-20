@@ -35,24 +35,38 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
 
   useEffect(() => {
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      navigate({ to: "/dashboard", replace: true });
+    };
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/dashboard", replace: true });
+      if (data.session) return go();
+      setCheckingSession(false);
     });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session) go();
+    });
+    return () => sub.subscription.unsubscribe();
   }, [navigate]);
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      setLoading(false);
+      return toast.error(error.message);
+    }
     toast.success("Welcome back");
-    navigate({ to: "/dashboard", replace: true });
+    // onAuthStateChange handles navigation; keep the button in loading state.
   }
 
   async function signUp(e: React.FormEvent) {
@@ -65,10 +79,11 @@ function AuthPage() {
         data: { full_name: fullName },
       },
     });
-    setLoading(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      setLoading(false);
+      return toast.error(error.message);
+    }
     toast.success("Account created. You're in.");
-    navigate({ to: "/dashboard", replace: true });
   }
 
   async function signInGoogle() {
@@ -81,8 +96,15 @@ function AuthPage() {
       return toast.error(result.error.message ?? "Google sign-in failed");
     }
     if (result.redirected) return;
-    setLoading(false);
-    navigate({ to: "/dashboard", replace: true });
+    // Session is set; onAuthStateChange will navigate. Keep loading state.
+  }
+
+  if (checkingSession) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="size-8 rounded-full border-2 border-muted border-t-primary animate-spin" aria-label="Loading" />
+      </div>
+    );
   }
 
   return (
