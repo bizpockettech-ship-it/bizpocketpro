@@ -51,7 +51,7 @@ function SettingsPage() {
     queryFn: async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return null;
-      const { data, error } = await supabase.from("business_profiles").select("*").eq("user_id", u.user.id).single();
+      const { data, error } = await supabase.from("business_profiles").select("*").eq("user_id", u.user.id).maybeSingle();
       if (error) throw error;
       return data;
     },
