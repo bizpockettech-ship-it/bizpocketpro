@@ -106,20 +106,20 @@ function QuotationsPage() {
       ) : (
         <div className="bg-card border rounded-2xl shadow-soft overflow-hidden divide-y">
           {filtered.map((q: any) => (
-            <div key={q.id} className="flex items-center justify-between p-4 hover:bg-accent/30">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
+            <div key={q.id} className="flex flex-wrap items-center gap-y-2 gap-x-3 justify-between p-4 hover:bg-accent/30">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-medium">{q.number}</span>
                   <Badge className={statusColors[q.status]}>{q.status}</Badge>
                 </div>
                 <div className="text-xs text-muted-foreground mt-0.5">{q.clients?.client_name ?? "No client"} · {formatDate(q.issue_date)}</div>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="font-semibold">{formatMYR(q.total)}</div>
+              <div className="font-semibold">{formatMYR(q.total)}</div>
+              <div className="flex items-center gap-1 flex-wrap w-full sm:w-auto justify-end">
                 <Button size="sm" variant="ghost" onClick={() => downloadQuotationPdf(q)}><Download className="size-3" />PDF</Button>
                 <Button size="sm" variant="ghost" onClick={() => sendQuotationWhatsapp(q)}><MessageCircle className="size-3" />WhatsApp</Button>
                 {q.status !== "accepted" && (
-                  <Button size="sm" variant="outline" onClick={() => convertToInvoice(q, qc)}>Convert</Button>
+                  <Button size="sm" onClick={() => convertToInvoice(q, qc)}>Accept &amp; Invoice</Button>
                 )}
               </div>
             </div>
