@@ -72,9 +72,16 @@ function SettingsPage() {
     return () => { cancelled = true; };
   }, [form?.logo_url]);
 
+  async function getUserId(): Promise<string | null> {
+    const { data: u } = await supabase.auth.getUser();
+    return u.user?.id ?? null;
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!form) return;
+    const uid = await getUserId();
+    if (!uid) return toast.error("You're signed out. Please sign in again.");
     const { error } = await supabase.from("business_profiles").update({
       business_name: form.business_name, owner_name: form.owner_name, phone: form.phone,
       email: form.email, website: form.website, address: form.address, ssm_number: form.ssm_number,
@@ -85,8 +92,7 @@ function SettingsPage() {
       quotation_template: form.quotation_template || "classic",
       invoice_template: form.invoice_template || "classic",
       receipt_template: form.receipt_template || "classic",
-
-    }).eq("id", form.id);
+    }).eq("user_id", uid);
     if (error) return toast.error(error.message);
     setCurrency(form.currency || "MYR");
     toast.success("Settings saved");
@@ -96,14 +102,14 @@ function SettingsPage() {
   async function uploadLogo(file: File) {
     if (!file.type.startsWith("image/")) return toast.error("Please choose an image file");
     if (file.size > 2 * 1024 * 1024) return toast.error("Logo must be under 2MB");
-    const { data: u } = await supabase.auth.getUser();
-    if (!u.user) return;
+    const uid = await getUserId();
+    if (!uid) return toast.error("You're signed out. Please sign in again.");
     const ext = file.name.split(".").pop()?.toLowerCase() || "png";
-    const path = `${u.user.id}/logo-${Date.now()}.${ext}`;
+    const path = `${uid}/logo-${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from("business-logos").upload(path, file, { upsert: true, contentType: file.type });
     if (error) return toast.error(error.message);
     const oldPath = form.logo_url;
-    const { error: dbErr } = await supabase.from("business_profiles").update({ logo_url: path }).eq("id", form.id);
+    const { error: dbErr } = await supabase.from("business_profiles").update({ logo_url: path }).eq("user_id", uid);
     if (dbErr) return toast.error(dbErr.message);
     if (oldPath && oldPath !== path) await supabase.storage.from("business-logos").remove([oldPath]);
     setForm({ ...form, logo_url: path });
@@ -113,8 +119,10 @@ function SettingsPage() {
 
   async function removeLogo() {
     if (!form?.logo_url) return;
+    const uid = await getUserId();
+    if (!uid) return toast.error("You're signed out. Please sign in again.");
     await supabase.storage.from("business-logos").remove([form.logo_url]);
-    await supabase.from("business_profiles").update({ logo_url: null }).eq("id", form.id);
+    await supabase.from("business_profiles").update({ logo_url: null }).eq("user_id", uid);
     setForm({ ...form, logo_url: null });
     qc.invalidateQueries({ queryKey: ["business_profile"] });
     toast.success("Logo removed");
