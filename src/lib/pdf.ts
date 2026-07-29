@@ -387,9 +387,6 @@ export async function shareDocumentViaWhatsapp(
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 
-  const phone = sanitizePhone(docOpts.client?.phone);
-  const encoded = encodeURIComponent(text);
-  const waUrl = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
   window.open(waUrl, "_blank", "noopener");
   return { shared: false, downloaded: true, copied };
 }
