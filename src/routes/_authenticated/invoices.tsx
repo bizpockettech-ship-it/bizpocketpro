@@ -100,16 +100,20 @@ function InvoicesPage() {
           {filtered.map((inv: any) => {
             const outstanding = Math.max(0, Number(inv.total) - Number(inv.amount_paid));
             return (
-              <div key={inv.id} className="flex items-center justify-between p-4 hover:bg-accent/30">
+              <div key={inv.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 p-4 hover:bg-accent/30 sm:flex sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium">{inv.number}</span>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-medium truncate">{inv.number}</span>
                     <Badge className={statusColors[inv.status]}>{inv.status}</Badge>
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{inv.clients?.client_name ?? "No client"} · Due {formatDate(inv.due_date) || "—"}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5 truncate">{inv.clients?.client_name ?? "No client"} · Due {formatDate(inv.due_date) || "—"}</div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <div className="text-right">
+                <div className="text-right shrink-0 sm:hidden">
+                  <div className="font-semibold">{formatMYR(inv.total)}</div>
+                  {outstanding > 0 && <div className="text-[11px] text-warning">Outstanding {formatMYR(outstanding)}</div>}
+                </div>
+                <div className="col-span-2 flex items-center gap-2 flex-wrap sm:gap-3">
+                  <div className="hidden sm:block text-right">
                     <div className="font-semibold">{formatMYR(inv.total)}</div>
                     {outstanding > 0 && <div className="text-[11px] text-warning">Outstanding {formatMYR(outstanding)}</div>}
                   </div>
