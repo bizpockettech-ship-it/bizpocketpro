@@ -261,20 +261,22 @@ function ReportsPage() {
                 <div className="font-medium">Profit & Loss</div>
                 <div className="text-sm text-muted-foreground">Monthly summary — download as PDF or CSV.</div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
                 <Select value={selectedMonth} onValueChange={setMonth}>
-                  <SelectTrigger className="w-[180px]"><SelectValue placeholder="Select month" /></SelectTrigger>
+                  <SelectTrigger className="w-full"><SelectValue placeholder="Select month" /></SelectTrigger>
                   <SelectContent>
                     {availableMonths.map((m) => (
                       <SelectItem key={m} value={m}>{monthLabel(m)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-                <Button variant="outline" onClick={downloadCSV} disabled={!pl}>
-                  <FileSpreadsheet className="h-4 w-4 mr-2" /> CSV
+                <Button variant="outline" onClick={downloadCSV} disabled={!pl} className="shrink-0">
+                  <FileSpreadsheet className="h-4 w-4 shrink-0" /> CSV
                 </Button>
-                <Button onClick={downloadPL} disabled={!pl}>
-                  <Download className="h-4 w-4 mr-2" /> Download PDF
+                <Button onClick={downloadPL} disabled={!pl} className="shrink-0">
+                  <Download className="h-4 w-4 shrink-0" />
+                  <span className="hidden sm:inline">Download PDF</span>
+                  <span className="sm:hidden">PDF</span>
                 </Button>
               </div>
             </div>
