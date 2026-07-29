@@ -360,10 +360,18 @@ export async function shareDocumentViaWhatsapp(
     }
   } catch { /* ignore */ }
 
+  const phone = sanitizePhone(docOpts.client?.phone);
+  const encoded = encodeURIComponent(text);
+  const waUrl = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+
   const nav: any = typeof navigator !== "undefined" ? navigator : null;
   if (nav?.canShare && nav.canShare({ files: [file] })) {
     try {
       await nav.share({ files: [file], text, title: filename });
+      // Fallback: WhatsApp drops the caption from Web Share, so open wa.me
+      // with the prefilled message so the user can send it as a follow-up
+      // in the same chat.
+      try { window.open(waUrl, "_blank", "noopener"); } catch { /* ignore */ }
       return { shared: true, downloaded: false, copied };
     } catch (e: any) {
       if (e?.name === "AbortError") return { shared: false, downloaded: false, copied };
@@ -379,9 +387,6 @@ export async function shareDocumentViaWhatsapp(
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 
-  const phone = sanitizePhone(docOpts.client?.phone);
-  const encoded = encodeURIComponent(text);
-  const waUrl = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
   window.open(waUrl, "_blank", "noopener");
   return { shared: false, downloaded: true, copied };
 }
