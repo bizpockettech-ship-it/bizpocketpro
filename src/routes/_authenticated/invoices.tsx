@@ -122,7 +122,7 @@ function InvoicesPage() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-medium truncate">{inv.number}</span>
-                    <Badge className={statusColors[inv.status]}>{inv.status}</Badge>
+                    <Badge className={statusColors[inv.status]}>{inv.status.toUpperCase()}</Badge>
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5 truncate">{inv.clients?.client_name ?? "No client"} · Due {formatDate(inv.due_date) || "—"}</div>
                 </div>
