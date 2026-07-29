@@ -37,6 +37,21 @@ function QuotationsPage() {
   const [open, setOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [waRequest, setWaRequest] = useState<WhatsappShareRequest | null>(null);
+
+  function openWhatsappShare(q: any) {
+    setWaRequest({
+      type: "QUOTATION",
+      clientId: q.client_id,
+      amount: Number(q.total),
+      buildDocOpts: (business, client) => ({
+        type: "QUOTATION", number: q.number, issue_date: q.issue_date,
+        business, client, items: (q.items as any) ?? [],
+        subtotal: Number(q.subtotal), discount: Number(q.discount), tax: Number(q.tax), total: Number(q.total),
+        notes: q.notes, terms: q.terms, status: q.status,
+      }),
+    });
+  }
 
   const { data: quotations, isLoading } = useQuery({
     queryKey: ["quotations"],
