@@ -148,6 +148,7 @@ function InvoicesPage() {
       )}
 
       {paying && <PaymentDialog invoice={paying} onClose={() => setPaying(null)} onDone={() => { setPaying(null); qc.invalidateQueries({ queryKey: ["invoices"] }); qc.invalidateQueries({ queryKey: ["receipts"] }); }} />}
+      <WhatsappShareDialog open={!!waRequest} onOpenChange={(v) => !v && setWaRequest(null)} request={waRequest} />
     </div>
   );
 }
