@@ -34,6 +34,23 @@ function InvoicesPage() {
   const [paying, setPaying] = useState<any>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [waRequest, setWaRequest] = useState<WhatsappShareRequest | null>(null);
+
+  function openWhatsappShare(inv: any) {
+    setWaRequest({
+      type: "INVOICE",
+      clientId: inv.client_id,
+      amount: Number(inv.total),
+      dueDate: inv.due_date,
+      buildDocOpts: (business, client) => ({
+        type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date,
+        business, client, items: (inv.items as any) ?? [],
+        subtotal: Number(inv.subtotal), discount: Number(inv.discount), tax: Number(inv.tax), total: Number(inv.total),
+        amount_paid: Number(inv.amount_paid), notes: inv.notes, terms: inv.terms, status: inv.status,
+      }),
+    });
+  }
+
 
   const { data, isLoading } = useQuery({
     queryKey: ["invoices"],
