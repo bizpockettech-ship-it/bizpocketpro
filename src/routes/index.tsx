@@ -57,6 +57,16 @@ const fadeUp = {
 };
 
 function Landing() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    let done = false;
+    const go = () => { if (done) return; done = true; navigate({ to: "/dashboard", replace: true }); };
+    supabase.auth.getSession().then(({ data }) => { if (data.session) go(); });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session) go();
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [navigate]);
   return (
     <div className="min-h-screen bg-background text-foreground antialiased">
       <Nav />
