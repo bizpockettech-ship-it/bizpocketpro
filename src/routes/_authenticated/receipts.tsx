@@ -89,15 +89,19 @@ function ReceiptsPage() {
       ) : (
         <div className="bg-card border rounded-2xl shadow-soft overflow-hidden divide-y">
           {filtered.map((r: any) => (
-            <div key={r.id} className="flex items-center justify-between p-4 hover:bg-accent/30">
+            <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 p-4 hover:bg-accent/30 sm:flex sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <div className="font-medium">{r.number}</div>
-                <div className="text-xs text-muted-foreground mt-0.5">
+                <div className="font-medium truncate">{r.number}</div>
+                <div className="text-xs text-muted-foreground mt-0.5 truncate">
                   {r.clients?.client_name ?? "—"} · Invoice {r.invoices?.number ?? "—"} · {formatDate(r.payment_date)}
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="text-right">
+              <div className="text-right shrink-0 sm:hidden">
+                <div className="font-semibold">{formatMYR(r.amount)}</div>
+                <div className="text-[11px] text-muted-foreground">{r.payment_method}</div>
+              </div>
+              <div className="col-span-2 flex items-center gap-2 flex-wrap sm:gap-3">
+                <div className="hidden sm:block text-right">
                   <div className="font-semibold">{formatMYR(r.amount)}</div>
                   <div className="text-[11px] text-muted-foreground">{r.payment_method}</div>
                 </div>
