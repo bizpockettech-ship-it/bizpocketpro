@@ -1,4 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -55,6 +57,16 @@ const fadeUp = {
 };
 
 function Landing() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    let done = false;
+    const go = () => { if (done) return; done = true; navigate({ to: "/dashboard", replace: true }); };
+    supabase.auth.getSession().then(({ data }) => { if (data.session) go(); });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session) go();
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [navigate]);
   return (
     <div className="min-h-screen bg-background text-foreground antialiased">
       <Nav />
