@@ -328,23 +328,27 @@ export async function generateDocumentPdf(opts: DocOptions & { output?: "save" |
 
 export async function shareDocumentViaWhatsapp(
   docOpts: DocOptions,
-  shareOpts: { amount: number; dueDate?: string | null }
+  shareOpts: { amount: number; dueDate?: string | null; message?: string; invoiceNumber?: string | null; paymentMethod?: string | null }
 ): Promise<{ shared: boolean; downloaded: boolean }> {
   const result = await generateDocumentPdf({ ...docOpts, output: "blob" });
   if (!result) throw new Error("Failed to generate PDF");
   const { blob, filename } = result;
   const file = new File([blob], filename, { type: "application/pdf" });
 
-  const text = buildWhatsappMessage({
-    type: docOpts.type,
-    number: docOpts.number,
-    amount: shareOpts.amount,
-    business: docOpts.business,
-    client: docOpts.client,
-    dueDate: shareOpts.dueDate,
-  });
+  const text = shareOpts.message ?? renderWhatsappTemplate(
+    getWhatsappTemplate(docOpts.type, docOpts.business),
+    {
+      type: docOpts.type,
+      number: docOpts.number,
+      amount: shareOpts.amount,
+      business: docOpts.business,
+      client: docOpts.client,
+      dueDate: shareOpts.dueDate,
+      invoiceNumber: shareOpts.invoiceNumber ?? docOpts.invoice_number ?? null,
+      paymentMethod: shareOpts.paymentMethod ?? docOpts.payment_method ?? null,
+    },
+  );
 
-  // Native share with file attachment (mobile: shows WhatsApp as target)
   const nav: any = typeof navigator !== "undefined" ? navigator : null;
   if (nav?.canShare && nav.canShare({ files: [file] })) {
     try {
@@ -352,11 +356,9 @@ export async function shareDocumentViaWhatsapp(
       return { shared: true, downloaded: false };
     } catch (e: any) {
       if (e?.name === "AbortError") return { shared: false, downloaded: false };
-      // fall through to fallback
     }
   }
 
-  // Fallback: download PDF + open WhatsApp chat with prefilled text
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -366,39 +368,65 @@ export async function shareDocumentViaWhatsapp(
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 
-  const waUrl = buildWhatsappShareUrl({
-    type: docOpts.type,
-    number: docOpts.number,
-    amount: shareOpts.amount,
-    business: docOpts.business,
-    client: docOpts.client,
-    dueDate: shareOpts.dueDate,
-  });
+  const phone = sanitizePhone(docOpts.client?.phone);
+  const encoded = encodeURIComponent(text);
+  const waUrl = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
   window.open(waUrl, "_blank", "noopener");
   return { shared: false, downloaded: true };
 }
 
-function buildWhatsappMessage(opts: {
-  type: "QUOTATION" | "INVOICE" | "RECEIPT";
-  number: string;
-  amount: number;
-  business?: any;
-  client?: any;
-  dueDate?: string | null;
-}): string {
-  const greeting = opts.client?.contact_person || opts.client?.client_name || "there";
-  const biz = opts.business?.business_name || "us";
-  const cur: string = opts.business?.currency || "MYR";
-  const label = opts.type.charAt(0) + opts.type.slice(1).toLowerCase();
-  return [
-    `Hi ${greeting},`,
-    "",
-    `Please find your ${label.toLowerCase()} ${opts.number} for ${formatMoney(opts.amount, cur)} from ${biz} attached.`,
-    opts.dueDate ? `Due date: ${formatDate(opts.dueDate)}` : "",
-    "",
-    "Thank you!",
-  ].filter(Boolean).join("\n");
+export const DEFAULT_WA_TEMPLATES = {
+  QUOTATION: "Hi {contact_person},\n\nPlease find your quotation {number} for {amount} from {business_name} attached.\n\nThank you!",
+  INVOICE: "Hi {contact_person},\n\nPlease find invoice {number} for {amount} from {business_name} attached.{due_line}\n\nThank you!",
+  RECEIPT: "Hi {contact_person},\n\nAttached is your receipt {number} for {amount} received by {business_name}.{invoice_line}\n\nThank you!",
+} as const;
+
+export function getWhatsappTemplate(
+  type: "QUOTATION" | "INVOICE" | "RECEIPT",
+  business: any,
+): string {
+  const key = type === "QUOTATION" ? "wa_quotation_template"
+            : type === "INVOICE"   ? "wa_invoice_template"
+            : "wa_receipt_template";
+  const t = (business?.[key] ?? "").trim?.() ?? "";
+  return t || DEFAULT_WA_TEMPLATES[type];
 }
+
+export function renderWhatsappTemplate(
+  template: string,
+  ctx: {
+    type: "QUOTATION" | "INVOICE" | "RECEIPT";
+    number: string;
+    amount: number;
+    business?: any;
+    client?: any;
+    dueDate?: string | null;
+    invoiceNumber?: string | null;
+    paymentMethod?: string | null;
+  }
+): string {
+  const cur: string = ctx.business?.currency || "MYR";
+  const contact = ctx.client?.contact_person || ctx.client?.client_name || "there";
+  const clientName = ctx.client?.client_name || contact;
+  const biz = ctx.business?.business_name || "us";
+  const dueStr = ctx.dueDate ? formatDate(ctx.dueDate) : "";
+  const dueLine = ctx.dueDate ? `\nDue date: ${dueStr}` : "";
+  const invLine = ctx.invoiceNumber ? `\nFor invoice: ${ctx.invoiceNumber}` : "";
+  const map: Record<string, string> = {
+    "{contact_person}": contact,
+    "{client_name}": clientName,
+    "{business_name}": biz,
+    "{number}": ctx.number,
+    "{amount}": formatMoney(ctx.amount, cur),
+    "{due_date}": dueStr,
+    "{due_line}": dueLine,
+    "{invoice_number}": ctx.invoiceNumber ?? "",
+    "{invoice_line}": invLine,
+    "{payment_method}": ctx.paymentMethod ?? "",
+  };
+  return Object.entries(map).reduce((s, [k, v]) => s.split(k).join(v), template);
+}
+
 
 function sanitizePhone(raw?: string | null): string | null {
   if (!raw) return null;
