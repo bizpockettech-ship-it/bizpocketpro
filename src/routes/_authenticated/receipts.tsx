@@ -31,25 +31,28 @@ async function downloadReceiptPdf(r: any) {
   } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
 }
 
-async function sendReceiptWhatsapp(r: any) {
-  try {
-    const { business, client } = await fetchPdfContext({ clientId: r.client_id });
-    const { shareDocumentViaWhatsapp } = await import("@/lib/pdf");
-    const res = await shareDocumentViaWhatsapp({
-      type: "RECEIPT", number: r.number, issue_date: r.payment_date,
-      business, client,
-      amount: Number(r.amount),
-      payment_method: r.payment_method,
-      reference_number: r.reference_number,
-      invoice_number: r.invoices?.number ?? null,
-    }, { amount: Number(r.amount) });
-    if (res.shared) toast.success("Shared to WhatsApp with PDF attached.");
-    else if (res.downloaded) toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
-  } catch (e: any) { toast.error(e.message ?? "Failed to share via WhatsApp"); }
-}
 
 function ReceiptsPage() {
   const [query, setQuery] = useState("");
+  const [waRequest, setWaRequest] = useState<WhatsappShareRequest | null>(null);
+
+  function openWhatsappShare(r: any) {
+    setWaRequest({
+      type: "RECEIPT",
+      clientId: r.client_id,
+      amount: Number(r.amount),
+      invoiceNumber: r.invoices?.number ?? null,
+      paymentMethod: r.payment_method,
+      buildDocOpts: (business, client) => ({
+        type: "RECEIPT", number: r.number, issue_date: r.payment_date,
+        business, client,
+        amount: Number(r.amount),
+        payment_method: r.payment_method,
+        reference_number: r.reference_number,
+        invoice_number: r.invoices?.number ?? null,
+      }),
+    });
+  }
   const { data, isLoading } = useQuery({
     queryKey: ["receipts"],
     queryFn: async () => {
