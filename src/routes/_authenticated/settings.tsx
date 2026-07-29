@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { setCurrency } from "@/lib/currency";
 import { TemplatePreview } from "@/components/TemplatePreview";
+import { DEFAULT_WA_TEMPLATES } from "@/lib/pdf";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -92,6 +93,9 @@ function SettingsPage() {
       quotation_template: form.quotation_template || "classic",
       invoice_template: form.invoice_template || "classic",
       receipt_template: form.receipt_template || "classic",
+      wa_quotation_template: form.wa_quotation_template ?? null,
+      wa_invoice_template: form.wa_invoice_template ?? null,
+      wa_receipt_template: form.wa_receipt_template ?? null,
     }).eq("user_id", uid);
     if (error) return toast.error(error.message);
     setCurrency(form.currency || "MYR");
@@ -234,6 +238,48 @@ function SettingsPage() {
 
 
 
+
+          <div>
+            <h2 className="text-sm font-semibold mb-1">WhatsApp Message Templates</h2>
+            <p className="text-xs text-muted-foreground mb-3">
+              Customize the wording used when sharing PDFs via WhatsApp. You'll still be able to tweak the message before sending.
+              Available placeholders:{" "}
+              <code className="text-[11px]">{`{contact_person}`}</code>,{" "}
+              <code className="text-[11px]">{`{client_name}`}</code>,{" "}
+              <code className="text-[11px]">{`{business_name}`}</code>,{" "}
+              <code className="text-[11px]">{`{number}`}</code>,{" "}
+              <code className="text-[11px]">{`{amount}`}</code>,{" "}
+              <code className="text-[11px]">{`{due_date}`}</code>,{" "}
+              <code className="text-[11px]">{`{invoice_number}`}</code>.
+            </p>
+            <div className="space-y-4">
+              {(["QUOTATION","INVOICE","RECEIPT"] as const).map((type) => {
+                const key = type === "QUOTATION" ? "wa_quotation_template" : type === "INVOICE" ? "wa_invoice_template" : "wa_receipt_template";
+                const value = form[key] ?? "";
+                return (
+                  <div key={type} className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label className="capitalize">{type.toLowerCase()} message</Label>
+                      <button
+                        type="button"
+                        onClick={() => setForm({ ...form, [key]: DEFAULT_WA_TEMPLATES[type] })}
+                        className="text-xs text-primary hover:underline"
+                      >
+                        Reset to default
+                      </button>
+                    </div>
+                    <Textarea
+                      rows={5}
+                      value={value}
+                      placeholder={DEFAULT_WA_TEMPLATES[type]}
+                      onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                      className="font-normal text-sm"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           <div className="pt-2"><Button type="submit">Save changes</Button></div>
         </form>

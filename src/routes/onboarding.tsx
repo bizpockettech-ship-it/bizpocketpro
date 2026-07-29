@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
-import { generateDocumentPdf, fetchPdfContext, buildWhatsappShareUrl } from "@/lib/pdf";
+import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
 import {
   ArrowLeft, ArrowRight, Building2, CheckCircle2, Download,
   FileText, MessageCircle, PartyPopper, Sparkles, UserPlus, Wrench,

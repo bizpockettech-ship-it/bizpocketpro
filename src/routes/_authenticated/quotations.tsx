@@ -15,7 +15,8 @@ import { toast } from "sonner";
 import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { generateDocumentPdf, fetchPdfContext, buildWhatsappShareUrl } from "@/lib/pdf";
+import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
+import { WhatsappShareDialog, type WhatsappShareRequest } from "@/components/WhatsappShareDialog";
 
 export const Route = createFileRoute("/_authenticated/quotations")({
   component: QuotationsPage,
@@ -36,6 +37,21 @@ function QuotationsPage() {
   const [open, setOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [waRequest, setWaRequest] = useState<WhatsappShareRequest | null>(null);
+
+  function openWhatsappShare(q: any) {
+    setWaRequest({
+      type: "QUOTATION",
+      clientId: q.client_id,
+      amount: Number(q.total),
+      buildDocOpts: (business, client) => ({
+        type: "QUOTATION", number: q.number, issue_date: q.issue_date,
+        business, client, items: (q.items as any) ?? [],
+        subtotal: Number(q.subtotal), discount: Number(q.discount), tax: Number(q.tax), total: Number(q.total),
+        notes: q.notes, terms: q.terms, status: q.status,
+      }),
+    });
+  }
 
   const { data: quotations, isLoading } = useQuery({
     queryKey: ["quotations"],
@@ -117,7 +133,7 @@ function QuotationsPage() {
               <div className="font-semibold">{formatMYR(q.total)}</div>
               <div className="flex items-center gap-1 flex-wrap w-full sm:w-auto justify-end">
                 <Button size="sm" variant="ghost" onClick={() => downloadQuotationPdf(q)}><Download className="size-3" />PDF</Button>
-                <Button size="sm" variant="ghost" onClick={() => sendQuotationWhatsapp(q)}><MessageCircle className="size-3" />WhatsApp</Button>
+                <Button size="sm" variant="ghost" onClick={() => openWhatsappShare(q)}><MessageCircle className="size-3" />WhatsApp</Button>
                 {q.status !== "accepted" && (
                   <Button size="sm" onClick={() => convertToInvoice(q, qc)}>Accept &amp; Invoice</Button>
                 )}
@@ -126,6 +142,7 @@ function QuotationsPage() {
           ))}
         </div>
       )}
+      <WhatsappShareDialog open={!!waRequest} onOpenChange={(v) => !v && setWaRequest(null)} request={waRequest} />
     </div>
   );
 }
@@ -142,20 +159,6 @@ async function downloadQuotationPdf(q: any) {
   } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
 }
 
-async function sendQuotationWhatsapp(q: any) {
-  try {
-    const { business, client } = await fetchPdfContext({ clientId: q.client_id });
-    const { shareDocumentViaWhatsapp } = await import("@/lib/pdf");
-    const res = await shareDocumentViaWhatsapp({
-      type: "QUOTATION", number: q.number, issue_date: q.issue_date,
-      business, client, items: (q.items as any) ?? [],
-      subtotal: Number(q.subtotal), discount: Number(q.discount), tax: Number(q.tax), total: Number(q.total),
-      notes: q.notes, terms: q.terms, status: q.status,
-    }, { amount: Number(q.total) });
-    if (res.shared) toast.success("Shared to WhatsApp with PDF attached.");
-    else if (res.downloaded) toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
-  } catch (e: any) { toast.error(e.message ?? "Failed to share via WhatsApp"); }
-}
 
 async function convertToInvoice(q: any, qc: any) {
   const { data: u } = await supabase.auth.getUser();

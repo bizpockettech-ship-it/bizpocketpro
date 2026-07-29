@@ -14,7 +14,8 @@ import { toast } from "sonner";
 import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { generateDocumentPdf, fetchPdfContext, buildWhatsappShareUrl } from "@/lib/pdf";
+import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
+import { WhatsappShareDialog, type WhatsappShareRequest } from "@/components/WhatsappShareDialog";
 
 export const Route = createFileRoute("/_authenticated/invoices")({
   component: InvoicesPage,
@@ -33,6 +34,23 @@ function InvoicesPage() {
   const [paying, setPaying] = useState<any>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [waRequest, setWaRequest] = useState<WhatsappShareRequest | null>(null);
+
+  function openWhatsappShare(inv: any) {
+    setWaRequest({
+      type: "INVOICE",
+      clientId: inv.client_id,
+      amount: Number(inv.total),
+      dueDate: inv.due_date,
+      buildDocOpts: (business, client) => ({
+        type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date,
+        business, client, items: (inv.items as any) ?? [],
+        subtotal: Number(inv.subtotal), discount: Number(inv.discount), tax: Number(inv.tax), total: Number(inv.total),
+        amount_paid: Number(inv.amount_paid), notes: inv.notes, terms: inv.terms, status: inv.status,
+      }),
+    });
+  }
+
 
   const { data, isLoading } = useQuery({
     queryKey: ["invoices"],
@@ -118,7 +136,7 @@ function InvoicesPage() {
                     {outstanding > 0 && <div className="text-[11px] text-warning">Outstanding {formatMYR(outstanding)}</div>}
                   </div>
                   <Button size="sm" variant="ghost" onClick={() => downloadInvoicePdf(inv)}><Download className="size-3" />PDF</Button>
-                  <Button size="sm" variant="ghost" onClick={() => sendInvoiceWhatsapp(inv)}><MessageCircle className="size-3" />WhatsApp</Button>
+                  <Button size="sm" variant="ghost" onClick={() => openWhatsappShare(inv)}><MessageCircle className="size-3" />WhatsApp</Button>
                   {inv.status !== "paid" && (
                     <Button size="sm" onClick={() => setPaying(inv)}><DollarSign className="size-3" />Receive</Button>
                   )}
@@ -130,6 +148,7 @@ function InvoicesPage() {
       )}
 
       {paying && <PaymentDialog invoice={paying} onClose={() => setPaying(null)} onDone={() => { setPaying(null); qc.invalidateQueries({ queryKey: ["invoices"] }); qc.invalidateQueries({ queryKey: ["receipts"] }); }} />}
+      <WhatsappShareDialog open={!!waRequest} onOpenChange={(v) => !v && setWaRequest(null)} request={waRequest} />
     </div>
   );
 }
@@ -146,20 +165,6 @@ async function downloadInvoicePdf(inv: any) {
   } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
 }
 
-async function sendInvoiceWhatsapp(inv: any) {
-  try {
-    const { business, client } = await fetchPdfContext({ clientId: inv.client_id });
-    const { shareDocumentViaWhatsapp } = await import("@/lib/pdf");
-    const res = await shareDocumentViaWhatsapp({
-      type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date,
-      business, client, items: (inv.items as any) ?? [],
-      subtotal: Number(inv.subtotal), discount: Number(inv.discount), tax: Number(inv.tax), total: Number(inv.total),
-      amount_paid: Number(inv.amount_paid), notes: inv.notes, terms: inv.terms, status: inv.status,
-    }, { amount: Number(inv.total), dueDate: inv.due_date });
-    if (res.shared) toast.success("Shared to WhatsApp with PDF attached.");
-    else if (res.downloaded) toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
-  } catch (e: any) { toast.error(e.message ?? "Failed to share via WhatsApp"); }
-}
 
 
 function PaymentDialog({ invoice, onClose, onDone }: { invoice: any; onClose: () => void; onDone: () => void }) {

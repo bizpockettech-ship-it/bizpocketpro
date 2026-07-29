@@ -42,6 +42,9 @@ export type Database = {
           timezone: string
           updated_at: string
           user_id: string
+          wa_invoice_template: string | null
+          wa_quotation_template: string | null
+          wa_receipt_template: string | null
           website: string | null
         }
         Insert: {
@@ -71,6 +74,9 @@ export type Database = {
           timezone?: string
           updated_at?: string
           user_id: string
+          wa_invoice_template?: string | null
+          wa_quotation_template?: string | null
+          wa_receipt_template?: string | null
           website?: string | null
         }
         Update: {
@@ -100,6 +106,9 @@ export type Database = {
           timezone?: string
           updated_at?: string
           user_id?: string
+          wa_invoice_template?: string | null
+          wa_quotation_template?: string | null
+          wa_receipt_template?: string | null
           website?: string | null
         }
         Relationships: []
