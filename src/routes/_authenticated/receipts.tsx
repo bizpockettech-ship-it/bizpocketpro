@@ -10,7 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { generateDocumentPdf, fetchPdfContext, buildWhatsappShareUrl } from "@/lib/pdf";
+import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
+import { WhatsappShareDialog, type WhatsappShareRequest } from "@/components/WhatsappShareDialog";
 
 export const Route = createFileRoute("/_authenticated/receipts")({
   component: ReceiptsPage,
