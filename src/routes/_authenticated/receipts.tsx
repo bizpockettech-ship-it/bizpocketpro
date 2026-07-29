@@ -33,17 +33,17 @@ async function downloadReceiptPdf(r: any) {
 async function sendReceiptWhatsapp(r: any) {
   try {
     const { business, client } = await fetchPdfContext({ clientId: r.client_id });
-    generateDocumentPdf({
+    const { shareDocumentViaWhatsapp } = await import("@/lib/pdf");
+    const res = await shareDocumentViaWhatsapp({
       type: "RECEIPT", number: r.number, issue_date: r.payment_date,
       business, client,
       amount: Number(r.amount),
       payment_method: r.payment_method,
       reference_number: r.reference_number,
       invoice_number: r.invoices?.number ?? null,
-    });
-    const url = buildWhatsappShareUrl({ type: "RECEIPT", number: r.number, amount: Number(r.amount), business, client });
-    window.open(url, "_blank", "noopener");
-    toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
+    }, { amount: Number(r.amount) });
+    if (res.shared) toast.success("Shared to WhatsApp with PDF attached.");
+    else if (res.downloaded) toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
   } catch (e: any) { toast.error(e.message ?? "Failed to share via WhatsApp"); }
 }
 

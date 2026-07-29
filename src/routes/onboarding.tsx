@@ -267,20 +267,17 @@ function OnboardingPage() {
   async function sendCreatedWhatsapp() {
     if (!createdQuotation) return;
     const { business: biz, client: cl } = await fetchPdfContext({ clientId: createdQuotation.client_id });
-    generateDocumentPdf({
+    const { shareDocumentViaWhatsapp } = await import("@/lib/pdf");
+    const res = await shareDocumentViaWhatsapp({
       type: "QUOTATION", number: createdQuotation.number,
       issue_date: createdQuotation.issue_date, due_date: createdQuotation.valid_until,
       business: biz, client: cl, items: createdQuotation.items ?? [],
       subtotal: Number(createdQuotation.subtotal), discount: 0,
       tax: Number(createdQuotation.tax), total: Number(createdQuotation.total),
       notes: createdQuotation.notes, status: createdQuotation.status,
-    });
-    const url = buildWhatsappShareUrl({
-      type: "QUOTATION", number: createdQuotation.number,
-      amount: Number(createdQuotation.total), business: biz, client: cl,
-    });
-    window.open(url, "_blank", "noopener");
-    toast.success("PDF downloaded — attach it in WhatsApp.");
+    }, { amount: Number(createdQuotation.total) });
+    if (res.shared) toast.success("Shared to WhatsApp with PDF attached.");
+    else if (res.downloaded) toast.success("PDF downloaded — attach it in WhatsApp.");
   }
 
   async function convertToInvoice() {

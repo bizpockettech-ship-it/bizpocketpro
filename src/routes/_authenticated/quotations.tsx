@@ -145,15 +145,15 @@ async function downloadQuotationPdf(q: any) {
 async function sendQuotationWhatsapp(q: any) {
   try {
     const { business, client } = await fetchPdfContext({ clientId: q.client_id });
-    generateDocumentPdf({
+    const { shareDocumentViaWhatsapp } = await import("@/lib/pdf");
+    const res = await shareDocumentViaWhatsapp({
       type: "QUOTATION", number: q.number, issue_date: q.issue_date,
       business, client, items: (q.items as any) ?? [],
       subtotal: Number(q.subtotal), discount: Number(q.discount), tax: Number(q.tax), total: Number(q.total),
       notes: q.notes, terms: q.terms, status: q.status,
-    });
-    const url = buildWhatsappShareUrl({ type: "QUOTATION", number: q.number, amount: Number(q.total), business, client });
-    window.open(url, "_blank", "noopener");
-    toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
+    }, { amount: Number(q.total) });
+    if (res.shared) toast.success("Shared to WhatsApp with PDF attached.");
+    else if (res.downloaded) toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
   } catch (e: any) { toast.error(e.message ?? "Failed to share via WhatsApp"); }
 }
 
