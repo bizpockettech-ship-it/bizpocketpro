@@ -87,29 +87,31 @@ function QuotationsPage() {
       />
 
       {!isLoading && quotations && quotations.length > 0 && (
-        <div className="flex items-center gap-2 mb-3">
-          <div className="relative">
+        <div className="grid gap-2 mb-3 sm:flex sm:items-center">
+          <div className="relative min-w-0">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
             <Input
               placeholder="Search by number or client..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 h-9 w-[220px]"
+              className="pl-8 h-9 w-full"
             />
           </div>
-          <Label className="text-xs text-muted-foreground ml-2">Filter</Label>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[160px] h-9"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Show All</SelectItem>
-              <SelectItem value="draft">Draft</SelectItem>
-              <SelectItem value="sent">Sent</SelectItem>
-              <SelectItem value="accepted">Accepted</SelectItem>
-              <SelectItem value="rejected">Rejected</SelectItem>
-              <SelectItem value="expired">Expired</SelectItem>
-            </SelectContent>
-          </Select>
-          <span className="text-xs text-muted-foreground ml-auto">{filtered.length} of {quotations.length}</span>
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 min-w-0">
+            <Label className="text-xs text-muted-foreground shrink-0">Filter</Label>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-full h-9"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Show All</SelectItem>
+                <SelectItem value="draft">Draft</SelectItem>
+                <SelectItem value="sent">Sent</SelectItem>
+                <SelectItem value="accepted">Accepted</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+                <SelectItem value="expired">Expired</SelectItem>
+              </SelectContent>
+            </Select>
+            <span className="text-xs text-muted-foreground shrink-0 whitespace-nowrap">{filtered.length} of {quotations.length}</span>
+          </div>
         </div>
       )}
 
