@@ -142,6 +142,7 @@ function QuotationsPage() {
           ))}
         </div>
       )}
+      <WhatsappShareDialog open={!!waRequest} onOpenChange={(v) => !v && setWaRequest(null)} request={waRequest} />
     </div>
   );
 }
