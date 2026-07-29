@@ -165,20 +165,6 @@ async function downloadInvoicePdf(inv: any) {
   } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
 }
 
-async function sendInvoiceWhatsapp(inv: any) {
-  try {
-    const { business, client } = await fetchPdfContext({ clientId: inv.client_id });
-    const { shareDocumentViaWhatsapp } = await import("@/lib/pdf");
-    const res = await shareDocumentViaWhatsapp({
-      type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date,
-      business, client, items: (inv.items as any) ?? [],
-      subtotal: Number(inv.subtotal), discount: Number(inv.discount), tax: Number(inv.tax), total: Number(inv.total),
-      amount_paid: Number(inv.amount_paid), notes: inv.notes, terms: inv.terms, status: inv.status,
-    }, { amount: Number(inv.total), dueDate: inv.due_date });
-    if (res.shared) toast.success("Shared to WhatsApp with PDF attached.");
-    else if (res.downloaded) toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
-  } catch (e: any) { toast.error(e.message ?? "Failed to share via WhatsApp"); }
-}
 
 
 function PaymentDialog({ invoice, onClose, onDone }: { invoice: any; onClose: () => void; onDone: () => void }) {
