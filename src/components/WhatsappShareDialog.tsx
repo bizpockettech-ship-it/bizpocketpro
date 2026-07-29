@@ -72,8 +72,21 @@ export function WhatsappShareDialog({
         paymentMethod: request.paymentMethod,
         message,
       });
-      if (res.shared) toast.success("Shared to WhatsApp with PDF attached.");
-      else if (res.downloaded) toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
+      if (res.shared) {
+        toast.success(
+          res.copied
+            ? "PDF shared. Message copied — long-press the caption in WhatsApp and tap Paste."
+            : "PDF shared to WhatsApp. Paste the message as the caption before sending.",
+          { duration: 6000 }
+        );
+      } else if (res.downloaded) {
+        toast.success(
+          res.copied
+            ? "PDF downloaded and message copied. Attach the PDF in WhatsApp and paste the caption."
+            : "PDF downloaded — attach it in the WhatsApp chat that just opened.",
+          { duration: 6000 }
+        );
+      }
       onOpenChange(false);
     } catch (e: any) {
       toast.error(e?.message ?? "Failed to share via WhatsApp");
@@ -88,7 +101,7 @@ export function WhatsappShareDialog({
         <DialogHeader>
           <DialogTitle>Send via WhatsApp</DialogTitle>
           <DialogDescription>
-            Review and edit the message. The PDF will be attached automatically on supported devices.
+            Review and edit the message. The PDF opens in the WhatsApp share sheet and the message is copied to your clipboard — long-press the caption field and tap <b>Paste</b> before sending.
           </DialogDescription>
         </DialogHeader>
         <Textarea

@@ -329,7 +329,7 @@ export async function generateDocumentPdf(opts: DocOptions & { output?: "save" |
 export async function shareDocumentViaWhatsapp(
   docOpts: DocOptions,
   shareOpts: { amount: number; dueDate?: string | null; message?: string; invoiceNumber?: string | null; paymentMethod?: string | null }
-): Promise<{ shared: boolean; downloaded: boolean }> {
+): Promise<{ shared: boolean; downloaded: boolean; copied: boolean }> {
   const result = await generateDocumentPdf({ ...docOpts, output: "blob" });
   if (!result) throw new Error("Failed to generate PDF");
   const { blob, filename } = result;
@@ -349,13 +349,24 @@ export async function shareDocumentViaWhatsapp(
     },
   );
 
+  // WhatsApp ignores the `text` field when a file is shared via Web Share API,
+  // so copy the message to the clipboard first — the user long-presses "Paste"
+  // as the caption on the WhatsApp attachment screen.
+  let copied = false;
+  try {
+    if (typeof navigator !== "undefined" && (navigator as any).clipboard?.writeText) {
+      await (navigator as any).clipboard.writeText(text);
+      copied = true;
+    }
+  } catch { /* ignore */ }
+
   const nav: any = typeof navigator !== "undefined" ? navigator : null;
   if (nav?.canShare && nav.canShare({ files: [file] })) {
     try {
       await nav.share({ files: [file], text, title: filename });
-      return { shared: true, downloaded: false };
+      return { shared: true, downloaded: false, copied };
     } catch (e: any) {
-      if (e?.name === "AbortError") return { shared: false, downloaded: false };
+      if (e?.name === "AbortError") return { shared: false, downloaded: false, copied };
     }
   }
 
@@ -372,7 +383,7 @@ export async function shareDocumentViaWhatsapp(
   const encoded = encodeURIComponent(text);
   const waUrl = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
   window.open(waUrl, "_blank", "noopener");
-  return { shared: false, downloaded: true };
+  return { shared: false, downloaded: true, copied };
 }
 
 export const DEFAULT_WA_TEMPLATES = {
