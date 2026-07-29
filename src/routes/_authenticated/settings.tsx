@@ -92,6 +92,9 @@ function SettingsPage() {
       quotation_template: form.quotation_template || "classic",
       invoice_template: form.invoice_template || "classic",
       receipt_template: form.receipt_template || "classic",
+      wa_quotation_template: form.wa_quotation_template ?? null,
+      wa_invoice_template: form.wa_invoice_template ?? null,
+      wa_receipt_template: form.wa_receipt_template ?? null,
     }).eq("user_id", uid);
     if (error) return toast.error(error.message);
     setCurrency(form.currency || "MYR");
