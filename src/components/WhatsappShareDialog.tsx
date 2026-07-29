@@ -101,7 +101,7 @@ export function WhatsappShareDialog({
         <DialogHeader>
           <DialogTitle>Send via WhatsApp</DialogTitle>
           <DialogDescription>
-            Review and edit the message. The PDF will be attached automatically on supported devices.
+            Review and edit the message. The PDF opens in the WhatsApp share sheet and the message is copied to your clipboard — long-press the caption field and tap <b>Paste</b> before sending.
           </DialogDescription>
         </DialogHeader>
         <Textarea
