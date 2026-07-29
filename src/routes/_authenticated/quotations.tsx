@@ -159,20 +159,6 @@ async function downloadQuotationPdf(q: any) {
   } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
 }
 
-async function sendQuotationWhatsapp(q: any) {
-  try {
-    const { business, client } = await fetchPdfContext({ clientId: q.client_id });
-    const { shareDocumentViaWhatsapp } = await import("@/lib/pdf");
-    const res = await shareDocumentViaWhatsapp({
-      type: "QUOTATION", number: q.number, issue_date: q.issue_date,
-      business, client, items: (q.items as any) ?? [],
-      subtotal: Number(q.subtotal), discount: Number(q.discount), tax: Number(q.tax), total: Number(q.total),
-      notes: q.notes, terms: q.terms, status: q.status,
-    }, { amount: Number(q.total) });
-    if (res.shared) toast.success("Shared to WhatsApp with PDF attached.");
-    else if (res.downloaded) toast.success("PDF downloaded — attach it in the WhatsApp chat that just opened.");
-  } catch (e: any) { toast.error(e.message ?? "Failed to share via WhatsApp"); }
-}
 
 async function convertToInvoice(q: any, qc: any) {
   const { data: u } = await supabase.auth.getUser();
