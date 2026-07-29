@@ -30,7 +30,7 @@ interface DocOptions {
   status?: string | null;
 }
 
-export async function generateDocumentPdf(opts: DocOptions) {
+export async function generateDocumentPdf(opts: DocOptions & { output?: "save" | "blob" }): Promise<{ blob: Blob; filename: string } | void> {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
   const M = 40;
