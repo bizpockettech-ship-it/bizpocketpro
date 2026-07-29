@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { setCurrency } from "@/lib/currency";
 import { TemplatePreview } from "@/components/TemplatePreview";
+import { DEFAULT_WA_TEMPLATES } from "@/lib/pdf";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
