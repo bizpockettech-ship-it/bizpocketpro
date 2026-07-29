@@ -105,7 +105,7 @@ function Nav() {
           </Link>
           <Link to="/auth">
             <Button size="sm" className="rounded-xl">
-              Start Free Trial
+              Login
             </Button>
           </Link>
         </div>
