@@ -96,12 +96,12 @@ function Dashboard() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
 
         {stats.map((s) => (
-          <div key={s.label} className="bg-card border rounded-2xl p-5 shadow-soft">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{s.label}</span>
-              <s.icon className={`size-4 ${s.accent}`} />
+          <div key={s.label} className="bg-card border rounded-2xl p-5 shadow-soft min-w-0 overflow-hidden">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide truncate">{s.label}</span>
+              <s.icon className={`size-4 shrink-0 ${s.accent}`} />
             </div>
-            <div className="mt-3 text-2xl font-semibold tracking-tight">
+            <div className="mt-3 text-xl sm:text-2xl font-semibold tracking-tight break-words">
               {isLoading ? <Skeleton className="h-8 w-24" /> : s.raw ? (s.value ?? 0) : formatMYR(s.value)}
             </div>
           </div>
