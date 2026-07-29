@@ -126,7 +126,7 @@ function QuotationsPage() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-medium">{q.number}</span>
-                  <Badge className={statusColors[q.status]}>{q.status}</Badge>
+                  <Badge className={statusColors[q.status]}>{q.status.toUpperCase()}</Badge>
                 </div>
                 <div className="text-xs text-muted-foreground mt-0.5">{q.clients?.client_name ?? "No client"} · {formatDate(q.issue_date)}</div>
               </div>
