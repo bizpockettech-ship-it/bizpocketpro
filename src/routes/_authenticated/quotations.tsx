@@ -274,8 +274,16 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-2"><Label>Discount (MYR)</Label><Input type="number" step="0.01" value={discount} onChange={e => setDiscount(e.target.value)} /></div>
+          <div className="space-y-2">
+            <Label>Payment terms</Label>
+            <Select value={paymentTerms} onValueChange={setPaymentTerms}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>{PAYMENT_TERM_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">{PAYMENT_TERM_OPTIONS.find(o => o.value === paymentTerms)?.line(totals.total)}</p>
+          </div>
         </div>
 
         <div className="bg-muted/40 rounded-xl p-3 text-sm space-y-1">
