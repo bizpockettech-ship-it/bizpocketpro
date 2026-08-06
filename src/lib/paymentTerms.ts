@@ -71,3 +71,12 @@ export function buildPaymentSchedule(
       `remaining balance of ${formatMYR(balanceAmount)} due by ${formatDate(balanceDueDate)}.`,
   };
 }
+
+/** Removes any previously generated "Payment terms: ..." line from free-text terms. */
+export function stripPaymentTermsLine(terms?: string | null): string {
+  return (terms ?? "")
+    .split("\n")
+    .filter(l => !l.trim().toLowerCase().startsWith("payment terms:"))
+    .join("\n")
+    .trim();
+}
