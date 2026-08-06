@@ -206,6 +206,11 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
     return { subtotal, tax, total };
   }, [items, discount]);
 
+  const schedule = useMemo(
+    () => buildPaymentSchedule(paymentTerms, totals.total),
+    [paymentTerms, totals.total],
+  );
+
   function updateItem(i: number, patch: Partial<Item>) {
     setItems(prev => prev.map((it, idx) => idx === i ? { ...it, ...patch } : it));
   }
