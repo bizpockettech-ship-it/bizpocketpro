@@ -13,6 +13,7 @@ interface DocOptions {
   number: string;
   issue_date?: string | null;
   due_date?: string | null;
+  balance_due_date?: string | null;
   business: Business | null;
   client: Client | null;
   items?: Item[];
