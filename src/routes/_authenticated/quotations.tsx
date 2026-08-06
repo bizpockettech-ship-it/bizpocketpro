@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
 import { WhatsappShareDialog, type WhatsappShareRequest } from "@/components/WhatsappShareDialog";
-import { PAYMENT_TERM_OPTIONS, buildPaymentSchedule } from "@/lib/paymentTerms";
+import { PAYMENT_TERM_OPTIONS, buildPaymentSchedule, stripPaymentTermsLine } from "@/lib/paymentTerms";
 
 export const Route = createFileRoute("/_authenticated/quotations")({
   component: QuotationsPage,
