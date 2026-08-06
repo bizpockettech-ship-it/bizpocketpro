@@ -180,10 +180,17 @@ async function convertToInvoice(q: any, qc: any) {
   qc.invalidateQueries({ queryKey: ["invoices"] });
 }
 
+const PAYMENT_TERM_OPTIONS = [
+  { value: "full", label: "Full payment", line: (t: number) => `Payment terms: Full payment of ${formatMYR(t)} upon acceptance.` },
+  { value: "50", label: "50% deposit", line: (t: number) => `Payment terms: 50% deposit (${formatMYR(t * 0.5)}) upfront, balance ${formatMYR(t * 0.5)} upon completion.` },
+  { value: "25", label: "25% deposit", line: (t: number) => `Payment terms: 25% deposit (${formatMYR(t * 0.25)}) upfront, balance ${formatMYR(t * 0.75)} upon completion.` },
+];
+
 function NewQuotationDialog({ onDone }: { onDone: () => void }) {
   const [clientId, setClientId] = useState<string>("");
   const [notes, setNotes] = useState("");
   const [terms, setTerms] = useState("");
+  const [paymentTerms, setPaymentTerms] = useState("full");
   const [discount, setDiscount] = useState("0");
   const [items, setItems] = useState<Item[]>([{ name: "", qty: 1, unit_price: 0, tax: 0 }]);
 
@@ -224,7 +231,7 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
       total: totals.total,
       items: items as any,
       notes: notes || null,
-      terms: terms || null,
+      terms: [PAYMENT_TERM_OPTIONS.find(o => o.value === paymentTerms)?.line(totals.total), terms].filter(Boolean).join("\n") || null,
       status: "draft",
     });
     if (error) return toast.error(error.message);
@@ -267,8 +274,16 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-2"><Label>Discount (MYR)</Label><Input type="number" step="0.01" value={discount} onChange={e => setDiscount(e.target.value)} /></div>
+          <div className="space-y-2">
+            <Label>Payment terms</Label>
+            <Select value={paymentTerms} onValueChange={setPaymentTerms}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>{PAYMENT_TERM_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">{PAYMENT_TERM_OPTIONS.find(o => o.value === paymentTerms)?.line(totals.total)}</p>
+          </div>
         </div>
 
         <div className="bg-muted/40 rounded-xl p-3 text-sm space-y-1">
