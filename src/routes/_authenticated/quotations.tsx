@@ -169,10 +169,17 @@ async function convertToInvoice(q: any, qc: any) {
   const { data: bp } = await supabase.from("business_profiles").select("invoice_prefix").eq("user_id", u.user.id).single();
   const { count } = await supabase.from("invoices").select("id", { count: "exact", head: true });
   const number = generateDocNumber(bp?.invoice_prefix ?? "INV", count ?? 0);
+  const issueDate = new Date().toISOString().slice(0, 10);
+  const schedule = buildPaymentSchedule(q.payment_terms, Number(q.total) || 0, issueDate);
   const { error } = await supabase.from("invoices").insert({
     user_id: u.user.id, client_id: q.client_id, quotation_id: q.id, number,
+    issue_date: issueDate,
+    due_date: schedule.dueDate,
+    balance_due_date: schedule.balanceDueDate,
+    payment_terms: schedule.summary,
     subtotal: q.subtotal, discount: q.discount, tax: q.tax, total: q.total,
-    items: q.items, status: "unpaid", notes: q.notes, terms: q.terms,
+    items: q.items, status: "unpaid", notes: q.notes,
+    terms: [schedule.summary, q.terms].filter(Boolean).join("\n") || null,
   });
   if (error) return toast.error(error.message);
   await supabase.from("quotations").update({ status: "accepted" }).eq("id", q.id);
