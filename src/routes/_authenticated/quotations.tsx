@@ -184,6 +184,7 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
   const [clientId, setClientId] = useState<string>("");
   const [notes, setNotes] = useState("");
   const [terms, setTerms] = useState("");
+  const [paymentTerms, setPaymentTerms] = useState("full");
   const [discount, setDiscount] = useState("0");
   const [items, setItems] = useState<Item[]>([{ name: "", qty: 1, unit_price: 0, tax: 0 }]);
 
