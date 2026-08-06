@@ -227,7 +227,8 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
       total: totals.total,
       items: items as any,
       notes: notes || null,
-      terms: [PAYMENT_TERM_OPTIONS.find(o => o.value === paymentTerms)?.line(totals.total), terms].filter(Boolean).join("\n") || null,
+      terms: [schedule.summary, terms].filter(Boolean).join("\n") || null,
+      payment_terms: paymentTerms,
       status: "draft",
     });
     if (error) return toast.error(error.message);
