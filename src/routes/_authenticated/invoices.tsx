@@ -126,7 +126,8 @@ function InvoicesPage() {
                     <span className="font-medium truncate">{inv.number}</span>
                     <Badge className={statusColors[inv.status]}>{inv.status.toUpperCase()}</Badge>
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5 truncate">{inv.clients?.client_name ?? "No client"} · Due {formatDate(inv.due_date) || "—"}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5 truncate">{inv.clients?.client_name ?? "No client"} · {inv.balance_due_date ? "Deposit due" : "Due"} {formatDate(inv.due_date) || "—"}</div>
+                  {inv.balance_due_date && <div className="text-[11px] text-muted-foreground truncate">Balance due {formatDate(inv.balance_due_date)}</div>}
                 </div>
                 <div className="text-right shrink-0 sm:hidden">
                   <div className="font-semibold">{formatMYR(inv.total)}</div>
