@@ -284,7 +284,7 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>{PAYMENT_TERM_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
             </Select>
-            <p className="text-xs text-muted-foreground">{PAYMENT_TERM_OPTIONS.find(o => o.value === paymentTerms)?.line(totals.total)}</p>
+            <p className="text-xs text-muted-foreground">{schedule.summary}</p>
           </div>
         </div>
 
