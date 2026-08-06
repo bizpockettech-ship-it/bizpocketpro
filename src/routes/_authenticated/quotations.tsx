@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
 import { WhatsappShareDialog, type WhatsappShareRequest } from "@/components/WhatsappShareDialog";
-import { PAYMENT_TERM_OPTIONS, buildPaymentSchedule, stripPaymentTermsLine } from "@/lib/paymentTerms";
+import { PAYMENT_TERM_OPTIONS, buildPaymentSchedule, stripPaymentTermsLine, normalizeDepositPercent } from "@/lib/paymentTerms";
 
 export const Route = createFileRoute("/_authenticated/quotations")({
   component: QuotationsPage,
@@ -194,6 +194,9 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
   const [notes, setNotes] = useState("");
   const [terms, setTerms] = useState("");
   const [paymentTerms, setPaymentTerms] = useState("full");
+  const [customPercent, setCustomPercent] = useState("30");
+  const isCustom = paymentTerms === "custom";
+  const effectiveTerms = isCustom ? String(normalizeDepositPercent(customPercent)) : paymentTerms;
   const [discount, setDiscount] = useState("0");
   const [items, setItems] = useState<Item[]>([{ name: "", qty: 1, unit_price: 0, tax: 0 }]);
 
@@ -214,8 +217,8 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
   }, [items, discount]);
 
   const schedule = useMemo(
-    () => buildPaymentSchedule(paymentTerms, totals.total),
-    [paymentTerms, totals.total],
+    () => buildPaymentSchedule(effectiveTerms, totals.total),
+    [effectiveTerms, totals.total],
   );
 
   function updateItem(i: number, patch: Partial<Item>) {
@@ -240,7 +243,7 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
       items: items as any,
       notes: notes || null,
       terms: [schedule.summary, terms].filter(Boolean).join("\n") || null,
-      payment_terms: paymentTerms,
+      payment_terms: effectiveTerms,
       status: "draft",
     });
     if (error) return toast.error(error.message);
@@ -289,8 +292,25 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
             <Label>Payment terms</Label>
             <Select value={paymentTerms} onValueChange={setPaymentTerms}>
               <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>{PAYMENT_TERM_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+              <SelectContent>
+                {PAYMENT_TERM_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                <SelectItem value="custom">Custom deposit %</SelectItem>
+              </SelectContent>
             </Select>
+            {isCustom && (
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  min="1"
+                  max="99"
+                  value={customPercent}
+                  onChange={e => setCustomPercent(e.target.value)}
+                  onBlur={() => setCustomPercent(String(normalizeDepositPercent(customPercent)))}
+                  className="w-24"
+                />
+                <span className="text-sm text-muted-foreground">% deposit</span>
+              </div>
+            )}
             <p className="text-xs text-muted-foreground">{schedule.summary}</p>
           </div>
         </div>

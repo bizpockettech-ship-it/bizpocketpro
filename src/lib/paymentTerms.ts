@@ -1,6 +1,6 @@
 import { formatMYR, formatDate } from "@/lib/format";
 
-export type PaymentTermValue = "full" | "50" | "25";
+export type PaymentTermValue = string;
 
 /** Days after issue date each portion becomes due. */
 export const DEPOSIT_DUE_DAYS = 7;
@@ -19,8 +19,22 @@ export const PAYMENT_TERM_OPTIONS: { value: PaymentTermValue; label: string; dep
   { value: "25", label: "25% deposit", depositRatio: 0.25 },
 ];
 
+/** Clamps a free-form percentage input to a sane 1-99 deposit range. */
+export function normalizeDepositPercent(input: string | number): number {
+  const n = Math.round(Number(input));
+  if (!Number.isFinite(n)) return 50;
+  return Math.min(99, Math.max(1, n));
+}
+
 export function getPaymentTerm(value?: string | null) {
-  return PAYMENT_TERM_OPTIONS.find(o => o.value === value) ?? PAYMENT_TERM_OPTIONS[0];
+  const preset = PAYMENT_TERM_OPTIONS.find(o => o.value === value);
+  if (preset) return preset;
+  const pct = Number(value);
+  if (Number.isFinite(pct) && pct > 0 && pct < 100) {
+    const p = normalizeDepositPercent(pct);
+    return { value: String(p), label: `${p}% deposit`, depositRatio: p / 100 };
+  }
+  return PAYMENT_TERM_OPTIONS[0];
 }
 
 export type PaymentSchedule = {
@@ -58,7 +72,7 @@ export function buildPaymentSchedule(
 
   const dueDate = addDays(issueDate, DEPOSIT_DUE_DAYS);
   const balanceDueDate = addDays(issueDate, BALANCE_DUE_DAYS);
-  const pct = term.value === "50" ? "50%" : "25%";
+  const pct = `${Math.round(term.depositRatio * 100)}%`;
   return {
     value: term.value,
     label: term.label,
