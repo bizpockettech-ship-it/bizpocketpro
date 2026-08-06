@@ -179,7 +179,7 @@ async function convertToInvoice(q: any, qc: any) {
     payment_terms: schedule.summary,
     subtotal: q.subtotal, discount: q.discount, tax: q.tax, total: q.total,
     items: q.items, status: "unpaid", notes: q.notes,
-    terms: [schedule.summary, q.terms].filter(Boolean).join("\n") || null,
+    terms: [schedule.summary, stripPaymentTermsLine(q.terms)].filter(Boolean).join("\n") || null,
   });
   if (error) return toast.error(error.message);
   await supabase.from("quotations").update({ status: "accepted" }).eq("id", q.id);
