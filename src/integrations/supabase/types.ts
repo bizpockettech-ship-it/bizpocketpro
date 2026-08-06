@@ -194,6 +194,7 @@ export type Database = {
       invoices: {
         Row: {
           amount_paid: number
+          balance_due_date: string | null
           client_id: string | null
           created_at: string
           discount: number
@@ -215,6 +216,7 @@ export type Database = {
         }
         Insert: {
           amount_paid?: number
+          balance_due_date?: string | null
           client_id?: string | null
           created_at?: string
           discount?: number
@@ -236,6 +238,7 @@ export type Database = {
         }
         Update: {
           amount_paid?: number
+          balance_due_date?: string | null
           client_id?: string | null
           created_at?: string
           discount?: number
@@ -309,6 +312,7 @@ export type Database = {
           items: Json
           notes: string | null
           number: string
+          payment_terms: string
           status: Database["public"]["Enums"]["quotation_status"]
           subtotal: number
           tax: number
@@ -327,6 +331,7 @@ export type Database = {
           items?: Json
           notes?: string | null
           number: string
+          payment_terms?: string
           status?: Database["public"]["Enums"]["quotation_status"]
           subtotal?: number
           tax?: number
@@ -345,6 +350,7 @@ export type Database = {
           items?: Json
           notes?: string | null
           number?: string
+          payment_terms?: string
           status?: Database["public"]["Enums"]["quotation_status"]
           subtotal?: number
           tax?: number

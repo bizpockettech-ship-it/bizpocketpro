@@ -43,7 +43,7 @@ function InvoicesPage() {
       amount: Number(inv.total),
       dueDate: inv.due_date,
       buildDocOpts: (business, client) => ({
-        type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date,
+        type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date, balance_due_date: inv.balance_due_date,
         business, client, items: (inv.items as any) ?? [],
         subtotal: Number(inv.subtotal), discount: Number(inv.discount), tax: Number(inv.tax), total: Number(inv.total),
         amount_paid: Number(inv.amount_paid), notes: inv.notes, terms: inv.terms, status: inv.status,
@@ -126,7 +126,8 @@ function InvoicesPage() {
                     <span className="font-medium truncate">{inv.number}</span>
                     <Badge className={statusColors[inv.status]}>{inv.status.toUpperCase()}</Badge>
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5 truncate">{inv.clients?.client_name ?? "No client"} · Due {formatDate(inv.due_date) || "—"}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5 truncate">{inv.clients?.client_name ?? "No client"} · {inv.balance_due_date ? "Deposit due" : "Due"} {formatDate(inv.due_date) || "—"}</div>
+                  {inv.balance_due_date && <div className="text-[11px] text-muted-foreground truncate">Balance due {formatDate(inv.balance_due_date)}</div>}
                 </div>
                 <div className="text-right shrink-0 sm:hidden">
                   <div className="font-semibold">{formatMYR(inv.total)}</div>
@@ -159,7 +160,7 @@ async function downloadInvoicePdf(inv: any) {
   try {
     const { business, client } = await fetchPdfContext({ clientId: inv.client_id });
     generateDocumentPdf({
-      type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date,
+      type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date, balance_due_date: inv.balance_due_date,
       business, client, items: (inv.items as any) ?? [],
       subtotal: Number(inv.subtotal), discount: Number(inv.discount), tax: Number(inv.tax), total: Number(inv.total),
       amount_paid: Number(inv.amount_paid), notes: inv.notes, terms: inv.terms, status: inv.status,

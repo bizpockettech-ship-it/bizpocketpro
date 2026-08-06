@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
 import { WhatsappShareDialog, type WhatsappShareRequest } from "@/components/WhatsappShareDialog";
+import { PAYMENT_TERM_OPTIONS, buildPaymentSchedule, stripPaymentTermsLine } from "@/lib/paymentTerms";
 
 export const Route = createFileRoute("/_authenticated/quotations")({
   component: QuotationsPage,
@@ -168,10 +169,17 @@ async function convertToInvoice(q: any, qc: any) {
   const { data: bp } = await supabase.from("business_profiles").select("invoice_prefix").eq("user_id", u.user.id).single();
   const { count } = await supabase.from("invoices").select("id", { count: "exact", head: true });
   const number = generateDocNumber(bp?.invoice_prefix ?? "INV", count ?? 0);
+  const issueDate = new Date().toISOString().slice(0, 10);
+  const schedule = buildPaymentSchedule(q.payment_terms, Number(q.total) || 0, issueDate);
   const { error } = await supabase.from("invoices").insert({
     user_id: u.user.id, client_id: q.client_id, quotation_id: q.id, number,
+    issue_date: issueDate,
+    due_date: schedule.dueDate,
+    balance_due_date: schedule.balanceDueDate,
+    payment_terms: schedule.summary,
     subtotal: q.subtotal, discount: q.discount, tax: q.tax, total: q.total,
-    items: q.items, status: "unpaid", notes: q.notes, terms: q.terms,
+    items: q.items, status: "unpaid", notes: q.notes,
+    terms: [schedule.summary, stripPaymentTermsLine(q.terms)].filter(Boolean).join("\n") || null,
   });
   if (error) return toast.error(error.message);
   await supabase.from("quotations").update({ status: "accepted" }).eq("id", q.id);
@@ -180,11 +188,6 @@ async function convertToInvoice(q: any, qc: any) {
   qc.invalidateQueries({ queryKey: ["invoices"] });
 }
 
-const PAYMENT_TERM_OPTIONS = [
-  { value: "full", label: "Full payment", line: (t: number) => `Payment terms: Full payment of ${formatMYR(t)} upon acceptance.` },
-  { value: "50", label: "50% deposit", line: (t: number) => `Payment terms: 50% deposit (${formatMYR(t * 0.5)}) upfront, balance ${formatMYR(t * 0.5)} upon completion.` },
-  { value: "25", label: "25% deposit", line: (t: number) => `Payment terms: 25% deposit (${formatMYR(t * 0.25)}) upfront, balance ${formatMYR(t * 0.75)} upon completion.` },
-];
 
 function NewQuotationDialog({ onDone }: { onDone: () => void }) {
   const [clientId, setClientId] = useState<string>("");
@@ -210,6 +213,11 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
     return { subtotal, tax, total };
   }, [items, discount]);
 
+  const schedule = useMemo(
+    () => buildPaymentSchedule(paymentTerms, totals.total),
+    [paymentTerms, totals.total],
+  );
+
   function updateItem(i: number, patch: Partial<Item>) {
     setItems(prev => prev.map((it, idx) => idx === i ? { ...it, ...patch } : it));
   }
@@ -231,7 +239,8 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
       total: totals.total,
       items: items as any,
       notes: notes || null,
-      terms: [PAYMENT_TERM_OPTIONS.find(o => o.value === paymentTerms)?.line(totals.total), terms].filter(Boolean).join("\n") || null,
+      terms: [schedule.summary, terms].filter(Boolean).join("\n") || null,
+      payment_terms: paymentTerms,
       status: "draft",
     });
     if (error) return toast.error(error.message);
@@ -282,7 +291,7 @@ function NewQuotationDialog({ onDone }: { onDone: () => void }) {
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>{PAYMENT_TERM_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
             </Select>
-            <p className="text-xs text-muted-foreground">{PAYMENT_TERM_OPTIONS.find(o => o.value === paymentTerms)?.line(totals.total)}</p>
+            <p className="text-xs text-muted-foreground">{schedule.summary}</p>
           </div>
         </div>
 
