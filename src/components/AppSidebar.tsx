@@ -1,7 +1,7 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
   LayoutDashboard, Users, Package, FileText, Receipt, FileCheck, Wallet,
-  BarChart3, Settings, LogOut,
+  BarChart3, Settings, LogOut, BellRing,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -20,6 +20,7 @@ const items = [
   { title: "Quotations", url: "/quotations", icon: FileText },
   { title: "Invoices", url: "/invoices", icon: Receipt },
   { title: "Receipts", url: "/receipts", icon: FileCheck },
+  { title: "Reminders", url: "/reminders", icon: BellRing },
   { title: "Expenses", url: "/expenses", icon: Wallet },
   { title: "Reports", url: "/reports", icon: BarChart3 },
   { title: "Settings", url: "/settings", icon: Settings },
