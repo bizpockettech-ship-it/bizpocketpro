@@ -160,7 +160,7 @@ async function downloadInvoicePdf(inv: any) {
   try {
     const { business, client } = await fetchPdfContext({ clientId: inv.client_id });
     generateDocumentPdf({
-      type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date,
+      type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date, balance_due_date: inv.balance_due_date,
       business, client, items: (inv.items as any) ?? [],
       subtotal: Number(inv.subtotal), discount: Number(inv.discount), tax: Number(inv.tax), total: Number(inv.total),
       amount_paid: Number(inv.amount_paid), notes: inv.notes, terms: inv.terms, status: inv.status,
