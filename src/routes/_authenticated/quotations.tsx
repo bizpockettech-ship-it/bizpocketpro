@@ -180,6 +180,12 @@ async function convertToInvoice(q: any, qc: any) {
   qc.invalidateQueries({ queryKey: ["invoices"] });
 }
 
+const PAYMENT_TERM_OPTIONS = [
+  { value: "full", label: "Full payment", line: (t: number) => `Payment terms: Full payment of ${formatMYR(t)} upon acceptance.` },
+  { value: "50", label: "50% deposit", line: (t: number) => `Payment terms: 50% deposit (${formatMYR(t * 0.5)}) upfront, balance ${formatMYR(t * 0.5)} upon completion.` },
+  { value: "25", label: "25% deposit", line: (t: number) => `Payment terms: 25% deposit (${formatMYR(t * 0.25)}) upfront, balance ${formatMYR(t * 0.75)} upon completion.` },
+];
+
 function NewQuotationDialog({ onDone }: { onDone: () => void }) {
   const [clientId, setClientId] = useState<string>("");
   const [notes, setNotes] = useState("");
