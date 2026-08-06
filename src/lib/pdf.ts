@@ -53,7 +53,8 @@ export async function generateDocumentPdf(opts: DocOptions & { output?: "save" |
   ].filter(Boolean) as string[];
   const meta: [string, string][] = [["No.", opts.number]];
   if (opts.issue_date) meta.push(["Date", formatDate(opts.issue_date)]);
-  if (opts.due_date) meta.push(["Due", formatDate(opts.due_date)]);
+  if (opts.due_date) meta.push([opts.balance_due_date ? "Deposit due" : "Due", formatDate(opts.due_date)]);
+  if (opts.balance_due_date) meta.push(["Balance due", formatDate(opts.balance_due_date)]);
   if (opts.invoice_number) meta.push(["Invoice", opts.invoice_number]);
   if (opts.status) meta.push(["Status", String(opts.status).toUpperCase()]);
 
