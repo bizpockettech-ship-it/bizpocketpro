@@ -20,7 +20,27 @@ export const Route = createFileRoute("/_authenticated/expenses")({
   component: ExpensesPage,
 });
 
-const CATEGORIES = ["Fuel", "Software", "Marketing", "Office", "Transport", "Utilities", "Others"];
+const CATEGORIES = [
+  "Advertising",
+  "Equipment",
+  "Fuel",
+  "Insurance",
+  "Maintenance",
+  "Marketing",
+  "Meals",
+  "Office",
+  "Phone & Internet",
+  "Professional Fees",
+  "Rent",
+  "Software",
+  "Stationeries",
+  "Subscription",
+  "Transport",
+  "Travel",
+  "Utilities",
+  "Wages",
+  "Others",
+];
 
 function ExpensesPage() {
   const qc = useQueryClient();
