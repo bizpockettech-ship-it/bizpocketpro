@@ -53,6 +53,11 @@ function ExpensesPage() {
     expense_date: new Date().toISOString().slice(0,10),
     category: "Others", description: "", vendor: "", amount: "",
   });
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [editForm, setEditForm] = useState<{
+    id: string; expense_date: string; category: string; description: string; vendor: string; amount: string;
+  } | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["expenses"],
