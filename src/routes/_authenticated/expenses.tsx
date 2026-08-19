@@ -93,6 +93,44 @@ function ExpensesPage() {
     qc.invalidateQueries({ queryKey: ["expenses"] });
   }
 
+  function openEdit(e: any) {
+    setEditForm({
+      id: e.id,
+      expense_date: e.expense_date ?? new Date().toISOString().slice(0,10),
+      category: e.category ?? "Others",
+      description: e.description ?? "",
+      vendor: e.vendor ?? "",
+      amount: e.amount?.toString() ?? "",
+    });
+    setEditOpen(true);
+  }
+
+  async function saveEdit(ev: React.FormEvent) {
+    ev.preventDefault();
+    if (!editForm) return;
+    const { error } = await supabase.from("expenses").update({
+      expense_date: editForm.expense_date,
+      category: editForm.category,
+      description: editForm.description || null,
+      vendor: editForm.vendor || null,
+      amount: Number(editForm.amount) || 0,
+    }).eq("id", editForm.id);
+    if (error) return toast.error(error.message);
+    toast.success("Expense updated");
+    setEditOpen(false);
+    qc.invalidateQueries({ queryKey: ["expenses"] });
+  }
+
+  async function doDelete() {
+    if (!editForm) return;
+    const { error } = await supabase.from("expenses").delete().eq("id", editForm.id);
+    if (error) return toast.error(error.message);
+    toast.success("Expense deleted");
+    setDeleteOpen(false);
+    setEditOpen(false);
+    qc.invalidateQueries({ queryKey: ["expenses"] });
+  }
+
   return (
     <div>
       <PageHeader
