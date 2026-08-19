@@ -173,19 +173,74 @@ function ExpensesPage() {
       ) : (
         <div className="bg-card border rounded-2xl shadow-soft overflow-hidden divide-y">
           {data.map((e) => (
-            <div key={e.id} className="flex items-center justify-between p-4 hover:bg-accent/30">
+            <button
+              type="button"
+              key={e.id}
+              onClick={() => openEdit(e)}
+              className="w-full text-left flex items-center justify-between gap-3 p-4 hover:bg-accent/30 transition-colors"
+            >
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium">{e.description || e.vendor || e.category}</span>
-                  <Badge variant="secondary">{e.category}</Badge>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-medium truncate">{e.description || e.vendor || e.category}</span>
+                  <Badge variant="secondary" className="shrink-0">{e.category}</Badge>
                 </div>
-                <div className="text-xs text-muted-foreground mt-0.5">{e.vendor ? `${e.vendor} · ` : ""}{formatDate(e.expense_date)}</div>
+                <div className="text-xs text-muted-foreground mt-0.5 truncate">{e.vendor ? `${e.vendor} · ` : ""}{formatDate(e.expense_date)}</div>
               </div>
-              <div className="font-semibold text-destructive">−{formatMYR(e.amount)}</div>
-            </div>
+              <div className="font-semibold text-destructive shrink-0">−{formatMYR(e.amount)}</div>
+            </button>
           ))}
         </div>
       )}
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Edit expense</DialogTitle></DialogHeader>
+          {editForm && (
+            <form onSubmit={saveEdit} className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2"><Label>Date</Label><Input type="date" required value={editForm.expense_date} onChange={ev => setEditForm({...editForm, expense_date: ev.target.value})} /></div>
+                <div className="space-y-2"><Label>Category</Label>
+                  <Select value={editForm.category} onValueChange={v => setEditForm({...editForm, category: v})}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2"><Label>Vendor</Label><Input value={editForm.vendor} onChange={ev => setEditForm({...editForm, vendor: ev.target.value})} /></div>
+              <div className="space-y-2"><Label>Description</Label><Textarea rows={2} value={editForm.description} onChange={ev => setEditForm({...editForm, description: ev.target.value})} /></div>
+              <div className="space-y-2"><Label>Amount (MYR)</Label><Input required type="number" step="0.01" value={editForm.amount} onChange={ev => setEditForm({...editForm, amount: ev.target.value})} /></div>
+              <DialogFooter className="sm:justify-between gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => setDeleteOpen(true)}
+                >
+                  <Trash2 /> Delete
+                </Button>
+                <Button type="submit">Save changes</Button>
+              </DialogFooter>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this expense?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This permanently removes the expense and it will no longer appear in reports.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={doDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete expense
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
