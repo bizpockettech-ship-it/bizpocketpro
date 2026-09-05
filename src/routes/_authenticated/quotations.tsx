@@ -163,6 +163,24 @@ async function downloadQuotationPdf(q: any) {
   } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
 }
 
+async function emailQuotation(q: any) {
+  try {
+    const { business, client } = await fetchPdfContext({ clientId: q.client_id });
+    const res = await shareDocumentViaEmail({
+      type: "QUOTATION", number: q.number, issue_date: q.issue_date,
+      business, client, items: (q.items as any) ?? [],
+      subtotal: Number(q.subtotal), discount: Number(q.discount), tax: Number(q.tax), total: Number(q.total),
+      notes: q.notes, terms: q.terms, status: q.status,
+    }, { amount: Number(q.total) });
+    toast.success(
+      res.hasRecipient
+        ? "Email draft opened with the client's address. Attach the downloaded PDF before sending."
+        : "Email draft opened. Add the client's email and attach the downloaded PDF before sending.",
+      { duration: 6000 }
+    );
+  } catch (e: any) { toast.error(e.message ?? "Failed to prepare email"); }
+}
+
 
 async function convertToInvoice(q: any, qc: any) {
   const { data: u } = await supabase.auth.getUser();
