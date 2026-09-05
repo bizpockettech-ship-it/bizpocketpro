@@ -366,13 +366,33 @@ export async function shareDocumentViaWhatsapp(
   const encoded = encodeURIComponent(text);
   const waUrl = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
 
+  function downloadPdf() {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
   const nav: any = typeof navigator !== "undefined" ? navigator : null;
+
+  // When we know the client's phone number, go straight to their WhatsApp
+  // chat (wa.me deep link) with the message prefilled, and hand them the PDF
+  // to attach — this skips the OS share sheet's contact picker entirely.
+  if (phone) {
+    downloadPdf();
+    window.open(waUrl, "_blank", "noopener");
+    return { shared: false, downloaded: true, copied };
+  }
+
+  // No phone on file: fall back to the native share sheet so the user can
+  // pick a contact manually, then open wa.me with the prefilled message.
   if (nav?.canShare && nav.canShare({ files: [file] })) {
     try {
       await nav.share({ files: [file], text, title: filename });
-      // Fallback: WhatsApp drops the caption from Web Share, so open wa.me
-      // with the prefilled message so the user can send it as a follow-up
-      // in the same chat.
       try { window.open(waUrl, "_blank", "noopener"); } catch { /* ignore */ }
       return { shared: true, downloaded: false, copied };
     } catch (e: any) {
@@ -380,15 +400,7 @@ export async function shareDocumentViaWhatsapp(
     }
   }
 
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-
+  downloadPdf();
   window.open(waUrl, "_blank", "noopener");
   return { shared: false, downloaded: true, copied };
 }
