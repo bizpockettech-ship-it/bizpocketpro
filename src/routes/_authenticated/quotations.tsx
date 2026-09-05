@@ -136,6 +136,7 @@ function QuotationsPage() {
               <div className="font-semibold">{formatMYR(q.total)}</div>
               <div className="flex items-center gap-1 flex-wrap w-full sm:w-auto justify-end">
                 <Button size="sm" variant="ghost" onClick={() => downloadQuotationPdf(q)}><Download className="size-3" />PDF</Button>
+                <Button size="sm" variant="ghost" onClick={() => emailQuotation(q)}><Mail className="size-3" />Email</Button>
                 <Button size="sm" variant="ghost" onClick={() => openWhatsappShare(q)}><MessageCircle className="size-3" />WhatsApp</Button>
                 {q.status !== "accepted" && (
                   <Button size="sm" onClick={() => convertToInvoice(q, qc)}>Accept &amp; Invoice</Button>
