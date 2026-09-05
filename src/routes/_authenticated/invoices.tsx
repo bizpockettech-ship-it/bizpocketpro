@@ -9,12 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Receipt, Plus, DollarSign, Download, MessageCircle, Search } from "lucide-react";
+import { Receipt, Plus, DollarSign, Download, MessageCircle, Search, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
+import { generateDocumentPdf, fetchPdfContext, shareDocumentViaEmail } from "@/lib/pdf";
 import { WhatsappShareDialog, type WhatsappShareRequest } from "@/components/WhatsappShareDialog";
 
 export const Route = createFileRoute("/_authenticated/invoices")({
@@ -139,6 +139,7 @@ function InvoicesPage() {
                     {outstanding > 0 && <div className="text-[11px] text-warning">Outstanding {formatMYR(outstanding)}</div>}
                   </div>
                   <Button size="sm" variant="ghost" onClick={() => downloadInvoicePdf(inv)}><Download className="size-3" />PDF</Button>
+                  <Button size="sm" variant="ghost" onClick={() => emailInvoice(inv)}><Mail className="size-3" />Email</Button>
                   <Button size="sm" variant="ghost" onClick={() => openWhatsappShare(inv)}><MessageCircle className="size-3" />WhatsApp</Button>
                   {inv.status !== "paid" && (
                     <Button size="sm" onClick={() => setPaying(inv)}><DollarSign className="size-3" />Receive</Button>
@@ -166,6 +167,24 @@ async function downloadInvoicePdf(inv: any) {
       amount_paid: Number(inv.amount_paid), notes: inv.notes, terms: inv.terms, status: inv.status,
     });
   } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
+}
+
+async function emailInvoice(inv: any) {
+  try {
+    const { business, client } = await fetchPdfContext({ clientId: inv.client_id });
+    const res = await shareDocumentViaEmail({
+      type: "INVOICE", number: inv.number, issue_date: inv.issue_date, due_date: inv.due_date, balance_due_date: inv.balance_due_date,
+      business, client, items: (inv.items as any) ?? [],
+      subtotal: Number(inv.subtotal), discount: Number(inv.discount), tax: Number(inv.tax), total: Number(inv.total),
+      amount_paid: Number(inv.amount_paid), notes: inv.notes, terms: inv.terms, status: inv.status,
+    }, { amount: Number(inv.total), dueDate: inv.due_date });
+    toast.success(
+      res.hasRecipient
+        ? "Email draft opened with the client's address. Attach the downloaded PDF before sending."
+        : "Email draft opened. Add the client's email and attach the downloaded PDF before sending.",
+      { duration: 6000 }
+    );
+  } catch (e: any) { toast.error(e.message ?? "Failed to prepare email"); }
 }
 
 
