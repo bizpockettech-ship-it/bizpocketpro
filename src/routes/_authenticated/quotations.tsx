@@ -10,12 +10,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, FileText, Trash2, Download, MessageCircle, Search } from "lucide-react";
+import { Plus, FileText, Trash2, Download, MessageCircle, Search, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
+import { generateDocumentPdf, fetchPdfContext, shareDocumentViaEmail } from "@/lib/pdf";
 import { WhatsappShareDialog, type WhatsappShareRequest } from "@/components/WhatsappShareDialog";
 import { PAYMENT_TERM_OPTIONS, buildPaymentSchedule, stripPaymentTermsLine, normalizeDepositPercent } from "@/lib/paymentTerms";
 
@@ -136,6 +136,7 @@ function QuotationsPage() {
               <div className="font-semibold">{formatMYR(q.total)}</div>
               <div className="flex items-center gap-1 flex-wrap w-full sm:w-auto justify-end">
                 <Button size="sm" variant="ghost" onClick={() => downloadQuotationPdf(q)}><Download className="size-3" />PDF</Button>
+                <Button size="sm" variant="ghost" onClick={() => emailQuotation(q)}><Mail className="size-3" />Email</Button>
                 <Button size="sm" variant="ghost" onClick={() => openWhatsappShare(q)}><MessageCircle className="size-3" />WhatsApp</Button>
                 {q.status !== "accepted" && (
                   <Button size="sm" onClick={() => convertToInvoice(q, qc)}>Accept &amp; Invoice</Button>
@@ -160,6 +161,24 @@ async function downloadQuotationPdf(q: any) {
       notes: q.notes, terms: q.terms, status: q.status,
     });
   } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
+}
+
+async function emailQuotation(q: any) {
+  try {
+    const { business, client } = await fetchPdfContext({ clientId: q.client_id });
+    const res = await shareDocumentViaEmail({
+      type: "QUOTATION", number: q.number, issue_date: q.issue_date,
+      business, client, items: (q.items as any) ?? [],
+      subtotal: Number(q.subtotal), discount: Number(q.discount), tax: Number(q.tax), total: Number(q.total),
+      notes: q.notes, terms: q.terms, status: q.status,
+    }, { amount: Number(q.total) });
+    toast.success(
+      res.hasRecipient
+        ? "Email draft opened with the client's address. Attach the downloaded PDF before sending."
+        : "Email draft opened. Add the client's email and attach the downloaded PDF before sending.",
+      { duration: 6000 }
+    );
+  } catch (e: any) { toast.error(e.message ?? "Failed to prepare email"); }
 }
 
 

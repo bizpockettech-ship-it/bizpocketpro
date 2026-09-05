@@ -4,13 +4,13 @@ import { useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
-import { FileCheck, Download, MessageCircle, Search } from "lucide-react";
+import { FileCheck, Download, MessageCircle, Search, Mail } from "lucide-react";
 import { formatMYR, formatDate } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
+import { generateDocumentPdf, fetchPdfContext, shareDocumentViaEmail } from "@/lib/pdf";
 import { WhatsappShareDialog, type WhatsappShareRequest } from "@/components/WhatsappShareDialog";
 
 export const Route = createFileRoute("/_authenticated/receipts")({
@@ -29,6 +29,26 @@ async function downloadReceiptPdf(r: any) {
       invoice_number: r.invoices?.number ?? null,
     });
   } catch (e: any) { toast.error(e.message ?? "Failed to generate PDF"); }
+}
+
+async function emailReceipt(r: any) {
+  try {
+    const { business, client } = await fetchPdfContext({ clientId: r.client_id });
+    const res = await shareDocumentViaEmail({
+      type: "RECEIPT", number: r.number, issue_date: r.payment_date,
+      business, client,
+      amount: Number(r.amount),
+      payment_method: r.payment_method,
+      reference_number: r.reference_number,
+      invoice_number: r.invoices?.number ?? null,
+    }, { amount: Number(r.amount), invoiceNumber: r.invoices?.number ?? null, paymentMethod: r.payment_method });
+    toast.success(
+      res.hasRecipient
+        ? "Email draft opened with the client's address. Attach the downloaded PDF before sending."
+        : "Email draft opened. Add the client's email and attach the downloaded PDF before sending.",
+      { duration: 6000 }
+    );
+  } catch (e: any) { toast.error(e.message ?? "Failed to prepare email"); }
 }
 
 
@@ -110,6 +130,7 @@ function ReceiptsPage() {
                   <div className="text-[11px] text-muted-foreground">{r.payment_method}</div>
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => downloadReceiptPdf(r)}><Download className="size-3" />PDF</Button>
+                <Button size="sm" variant="ghost" onClick={() => emailReceipt(r)}><Mail className="size-3" />Email</Button>
                 <Button size="sm" variant="ghost" onClick={() => openWhatsappShare(r)}><MessageCircle className="size-3" />WhatsApp</Button>
               </div>
             </div>
