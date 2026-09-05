@@ -405,6 +405,48 @@ export async function shareDocumentViaWhatsapp(
   return { shared: false, downloaded: true, copied };
 }
 
+export async function shareDocumentViaEmail(
+  docOpts: DocOptions,
+  shareOpts: { amount: number; dueDate?: string | null; invoiceNumber?: string | null; paymentMethod?: string | null }
+): Promise<{ downloaded: boolean; hasRecipient: boolean }> {
+  const result = await generateDocumentPdf({ ...docOpts, output: "blob" });
+  if (!result) throw new Error("Failed to generate PDF");
+  const { blob, filename } = result;
+
+  const message = renderWhatsappTemplate(
+    getWhatsappTemplate(docOpts.type, docOpts.business),
+    {
+      type: docOpts.type,
+      number: docOpts.number,
+      amount: shareOpts.amount,
+      business: docOpts.business,
+      client: docOpts.client,
+      dueDate: shareOpts.dueDate,
+      invoiceNumber: shareOpts.invoiceNumber ?? docOpts.invoice_number ?? null,
+      paymentMethod: shareOpts.paymentMethod ?? docOpts.payment_method ?? null,
+    },
+  );
+
+  const bizName = docOpts.business?.business_name ?? "BizPocket";
+  const label = docOpts.type.charAt(0) + docOpts.type.slice(1).toLowerCase();
+  const subject = `${label} ${docOpts.number} from ${bizName}`;
+  const body = `${message}\n\n(Please find the PDF attached.)`;
+
+  // Download the PDF so the user can attach it — mailto: cannot carry attachments.
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+  const to = (docOpts.client?.email ?? "").trim();
+  window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return { downloaded: true, hasRecipient: !!to };
+}
+
 export const DEFAULT_WA_TEMPLATES = {
   QUOTATION: "Hi {contact_person},\n\nPlease find your quotation {number} for {amount} from {business_name} attached.\n\nThank you!",
   INVOICE: "Hi {contact_person},\n\nPlease find invoice {number} for {amount} from {business_name} attached.{due_line}\n\nThank you!",
