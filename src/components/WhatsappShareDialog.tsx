@@ -81,9 +81,7 @@ export function WhatsappShareDialog({
         );
       } else if (res.downloaded) {
         toast.success(
-          res.copied
-            ? "PDF downloaded and message copied. Attach the PDF in WhatsApp and paste the caption."
-            : "PDF downloaded — attach it in the WhatsApp chat that just opened.",
+          "Client's WhatsApp chat opened with your message. Attach the downloaded PDF before sending.",
           { duration: 6000 }
         );
       }
@@ -101,7 +99,7 @@ export function WhatsappShareDialog({
         <DialogHeader>
           <DialogTitle>Send via WhatsApp</DialogTitle>
           <DialogDescription>
-            Review and edit the message. The PDF opens in the WhatsApp share sheet and the message is copied to your clipboard — long-press the caption field and tap <b>Paste</b> before sending.
+            Review and edit the message. Tapping <b>Send</b> opens the client's WhatsApp chat with this message prefilled and downloads the PDF — attach it in the chat before sending.
           </DialogDescription>
         </DialogHeader>
         <Textarea
