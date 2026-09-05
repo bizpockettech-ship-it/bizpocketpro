@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import { formatMYR, formatDate, generateDocNumber } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { generateDocumentPdf, fetchPdfContext } from "@/lib/pdf";
+import { generateDocumentPdf, fetchPdfContext, shareDocumentViaEmail } from "@/lib/pdf";
 import { WhatsappShareDialog, type WhatsappShareRequest } from "@/components/WhatsappShareDialog";
 import { PAYMENT_TERM_OPTIONS, buildPaymentSchedule, stripPaymentTermsLine, normalizeDepositPercent } from "@/lib/paymentTerms";
 
